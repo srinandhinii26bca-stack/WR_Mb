@@ -3,11 +3,30 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../models/dietary_tag.dart';
+import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
 import '../../widgets/widgets.dart';
 
+class _SubstituteFieldGroup {
+  _SubstituteFieldGroup()
+    : nameController = TextEditingController(),
+      quantityController = TextEditingController();
+
+  final TextEditingController nameController;
+  final TextEditingController quantityController;
+
+  void dispose() {
+    nameController.dispose();
+    quantityController.dispose();
+  }
+}
+
 class AddSubstitutionScreen extends StatefulWidget {
-  const AddSubstitutionScreen({super.key});
+  const AddSubstitutionScreen({super.key, this.initialIngredient});
+
+  /// Optional original ingredient to prefill when adding substitutes directly
+  /// from an ingredient detail view.
+  final Ingredient? initialIngredient;
 
   @override
   State<AddSubstitutionScreen> createState() => _AddSubstitutionScreenState();
@@ -22,32 +41,65 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
     'Sweeteners',
     'Spices & Herbs',
     'Protein',
+    'Vegetables',
+    'Sauces & Condiments',
     'Other',
   ];
 
   final _formKey = GlobalKey<FormState>();
-  final _ingredientController = TextEditingController();
-  final _unitController = TextEditingController(text: '1 cup');
-  final _substituteController = TextEditingController();
-  final _ratioController = TextEditingController();
+  late final TextEditingController _ingredientController;
+  late final TextEditingController _unitController;
   final _bestForController = TextEditingController();
   final _notesController = TextEditingController();
 
-  String _selectedCategory = _categories.first;
+  final List<_SubstituteFieldGroup> _substituteFields = [
+    _SubstituteFieldGroup(),
+  ];
+
+  late String _selectedCategory;
   String _confidence = 'High';
   bool _markAsFavorite = true;
   bool _isSaving = false;
   final Set<DietaryTag> _selectedTags = {};
 
   @override
+  void initState() {
+    super.initState();
+    final prefill = widget.initialIngredient;
+    _ingredientController = TextEditingController(text: prefill?.name ?? '');
+    _unitController = TextEditingController(
+      text: prefill?.defaultUnit ?? '1 cup',
+    );
+    _selectedCategory =
+        (prefill != null && _categories.contains(prefill.category))
+        ? prefill.category
+        : _categories.first;
+  }
+
+  @override
   void dispose() {
     _ingredientController.dispose();
     _unitController.dispose();
-    _substituteController.dispose();
-    _ratioController.dispose();
     _bestForController.dispose();
     _notesController.dispose();
+    for (final group in _substituteFields) {
+      group.dispose();
+    }
     super.dispose();
+  }
+
+  void _addSubstituteRow() {
+    setState(() {
+      _substituteFields.add(_SubstituteFieldGroup());
+    });
+  }
+
+  void _removeSubstituteRow(int index) {
+    if (_substituteFields.length <= 1) return;
+    setState(() {
+      final removed = _substituteFields.removeAt(index);
+      removed.dispose();
+    });
   }
 
   Future<void> _submit() async {
@@ -56,33 +108,34 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
     setState(() => _isSaving = true);
     final savedProvider = context.read<SavedProvider>();
 
-    final item = await savedProvider.addCustomSubstitution(
+    final substitutes = [
+      for (final group in _substituteFields)
+        (
+          name: group.nameController.text,
+          quantity: group.quantityController.text,
+        ),
+    ];
+
+    final created = await savedProvider.addMultipleCustomSubstitutions(
       ingredientName: _ingredientController.text,
       category: _selectedCategory,
       defaultUnit: _unitController.text,
-      substituteName: _substituteController.text,
-      ratio: _ratioController.text,
+      substitutes: substitutes,
       bestFor: _bestForController.text,
       notes: _notesController.text,
       dietaryTags: _selectedTags.toList(),
       confidence: _confidence,
+      markAsFavorite: _markAsFavorite,
     );
-
-    if (_markAsFavorite) {
-      await savedProvider.toggleFavoriteSubstitution(
-        ingredientId: item.ingredientId,
-        substitutionId: item.substitution.id,
-      );
-    }
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Added "${item.substitution.name}" for ${item.ingredientName}.',
-        ),
-      ),
-    );
+    final count = created.length;
+    final message = count == 1
+        ? 'Added "${created.first.substitution.name}" for ${created.first.ingredientName}.'
+        : 'Added $count substitutes for ${created.first.ingredientName}.';
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
     Navigator.of(context).pop(true);
   }
 
@@ -90,6 +143,7 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final substituteCount = _substituteFields.length;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Add Substitution')),
@@ -100,6 +154,7 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
           children: [
             InfoSectionCard(
               title: 'Original Ingredient',
+              subtitle: 'The ingredient your recipe originally requires.',
               icon: Icons.kitchen_outlined,
               child: Column(
                 children: [
@@ -122,6 +177,7 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedCategory,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Category',
                           ),
@@ -163,38 +219,91 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             InfoSectionCard(
-              title: 'Substitute Details',
+              title: 'Substitutive Ingredients ($substituteCount)',
+              subtitle:
+                  'Add one or more alternatives. Replacement quantity is optional.',
               icon: Icons.swap_horiz_rounded,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppTextField(
-                    controller: _substituteController,
-                    labelText: 'Substitute name',
-                    hintText: 'e.g., Coconut Cream',
-                    prefixIcon: Icons.swap_horiz_rounded,
-                    textCapitalization: TextCapitalization.words,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a substitute name.';
-                      }
-                      return null;
-                    },
+                  for (var i = 0; i < _substituteFields.length; i++) ...[
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest.withValues(
+                          alpha: 0.45,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                        border: Border.all(color: colorScheme.outlineVariant),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CategoryLabel(
+                                label: 'Substitute #${i + 1}',
+                                color: colorScheme.onPrimaryContainer,
+                                backgroundColor: colorScheme.primaryContainer,
+                              ),
+                              const Spacer(),
+                              if (_substituteFields.length > 1)
+                                IconButton(
+                                  tooltip: 'Remove substitute #${i + 1}',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: colorScheme.error,
+                                    size: 20,
+                                  ),
+                                  onPressed: () => _removeSubstituteRow(i),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs + 2),
+                          AppTextField(
+                            controller: _substituteFields[i].nameController,
+                            labelText: 'Substitute name',
+                            hintText: 'e.g., Coconut Cream',
+                            prefixIcon: Icons.swap_horiz_rounded,
+                            textCapitalization: TextCapitalization.words,
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Please enter a substitute name.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppTextField(
+                            controller: _substituteFields[i].quantityController,
+                            labelText: 'Replacement quantity (optional)',
+                            hintText: 'e.g., 1 cup, 3/4 cup + 1/4 cup water',
+                            prefixIcon: Icons.scale_outlined,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  AppButton(
+                    label: 'Add Another Substitute',
+                    icon: Icons.add_rounded,
+                    variant: AppButtonVariant.tonal,
+                    isFullWidth: true,
+                    onPressed: _addSubstituteRow,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    controller: _ratioController,
-                    labelText: 'Replacement ratio',
-                    hintText: 'e.g., 1 cup chilled coconut cream',
-                    prefixIcon: Icons.scale_outlined,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a replacement ratio.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            InfoSectionCard(
+              title: 'Usage Tips & Confidence',
+              subtitle: 'Shared details applied to the substitutes above.',
+              icon: Icons.lightbulb_outline_rounded,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   AppTextField(
                     controller: _bestForController,
                     labelText: 'Best for (optional)',
@@ -259,11 +368,13 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                           : colorScheme.onSurfaceVariant,
                     ),
                     title: Text(
-                      'Mark as favourite substitution',
+                      substituteCount == 1
+                          ? 'Mark as favourite substitution'
+                          : 'Mark all as favourite substitutions',
                       style: theme.textTheme.titleSmall,
                     ),
                     subtitle: Text(
-                      'Pin it to your dashboard favourites right away.',
+                      'Pin them to your dashboard favourites right away.',
                       style: theme.textTheme.bodySmall,
                     ),
                     value: _markAsFavorite,
@@ -275,7 +386,11 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             AppButton(
-              label: _isSaving ? 'Saving...' : 'Save Substitution',
+              label: _isSaving
+                  ? 'Saving...'
+                  : substituteCount == 1
+                  ? 'Save Substitution'
+                  : 'Save $substituteCount Substitutes',
               icon: Icons.check_rounded,
               isFullWidth: true,
               isLoading: _isSaving,

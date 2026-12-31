@@ -80,6 +80,83 @@ class SavedProvider extends ChangeNotifier {
     return added;
   }
 
+  Future<List<SavedSubstitutionItem>> addMultipleCustomSubstitutions({
+    required String ingredientName,
+    required String category,
+    required String defaultUnit,
+    required List<({String name, String? quantity})> substitutes,
+    required String bestFor,
+    required String notes,
+    required List<DietaryTag> dietaryTags,
+    required String confidence,
+    bool markAsFavorite = false,
+  }) async {
+    final now = DateTime.now();
+    final trimmedIngredient = ingredientName.trim();
+    final trimmedCategory = category.trim();
+    final trimmedUnit = defaultUnit.trim().isEmpty
+        ? '1 cup'
+        : defaultUnit.trim();
+    final trimmedBestFor = bestFor.trim().isEmpty
+        ? 'General cooking'
+        : bestFor.trim();
+    final trimmedNotes = notes.trim();
+    final normalizedIngredientId = trimmedIngredient
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final ingredientId = normalizedIngredientId.isEmpty
+        ? 'custom_${_uuid.v4()}'
+        : normalizedIngredientId;
+
+    final createdItems = <SavedSubstitutionItem>[];
+    for (final entry in substitutes) {
+      final subName = entry.name.trim();
+      if (subName.isEmpty) continue;
+      final rawQty = entry.quantity?.trim();
+      final ratioText = (rawQty != null && rawQty.isNotEmpty)
+          ? rawQty
+          : 'As needed';
+
+      final substitution = Substitution(
+        id: 'custom_${_uuid.v4()}',
+        name: subName,
+        ratio: ratioText,
+        bestFor: trimmedBestFor,
+        notes: trimmedNotes,
+        dietaryTags: dietaryTags,
+        confidence: confidence,
+        isCustom: true,
+        addedAt: now,
+      );
+
+      createdItems.add(
+        SavedSubstitutionItem(
+          ingredientId: ingredientId,
+          ingredientName: trimmedIngredient,
+          category: trimmedCategory,
+          defaultUnit: trimmedUnit,
+          substitution: substitution,
+          savedAt: now,
+        ),
+      );
+    }
+
+    if (createdItems.isEmpty) return const [];
+
+    _customSubstitutions = [...createdItems.reversed, ..._customSubstitutions];
+    if (markAsFavorite) {
+      _favoriteSubstitutionKeys = {
+        ..._favoriteSubstitutionKeys,
+        for (final item in createdItems) item.compositeKey,
+      };
+      await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
+    }
+    notifyListeners();
+    await _storage.saveCustomSubstitutions(_customSubstitutions);
+    return createdItems;
+  }
+
   Future<SavedSubstitutionItem> addCustomSubstitution({
     required String ingredientName,
     required String category,
@@ -91,40 +168,17 @@ class SavedProvider extends ChangeNotifier {
     required List<DietaryTag> dietaryTags,
     required String confidence,
   }) async {
-    final now = DateTime.now();
-    final normalizedIngredientId = ingredientName
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-
-    final substitution = Substitution(
-      id: 'custom_${_uuid.v4()}',
-      name: substituteName.trim(),
-      ratio: ratio.trim(),
-      bestFor: bestFor.trim().isEmpty ? 'General cooking' : bestFor.trim(),
-      notes: notes.trim(),
+    final created = await addMultipleCustomSubstitutions(
+      ingredientName: ingredientName,
+      category: category,
+      defaultUnit: defaultUnit,
+      substitutes: [(name: substituteName, quantity: ratio)],
+      bestFor: bestFor,
+      notes: notes,
       dietaryTags: dietaryTags,
       confidence: confidence,
-      isCustom: true,
-      addedAt: now,
     );
-
-    final item = SavedSubstitutionItem(
-      ingredientId: normalizedIngredientId.isEmpty
-          ? 'custom_${_uuid.v4()}'
-          : normalizedIngredientId,
-      ingredientName: ingredientName.trim(),
-      category: category.trim(),
-      defaultUnit: defaultUnit.trim().isEmpty ? '1 cup' : defaultUnit.trim(),
-      substitution: substitution,
-      savedAt: now,
-    );
-
-    _customSubstitutions = [item, ..._customSubstitutions];
-    notifyListeners();
-    await _storage.saveCustomSubstitutions(_customSubstitutions);
-    return item;
+    return created.first;
   }
 
   Future<void> removeCustomSubstitution(String compositeKey) async {

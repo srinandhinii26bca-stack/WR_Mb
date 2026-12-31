@@ -57,7 +57,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Favourite Substitutions'), findsOneWidget);
 
-      // Scroll back up and add a custom substitution (also marked favourite)
+      // Scroll back up and add multiple substitutes (one with qty, one without)
       await tester.drag(find.byType(ListView).first, const Offset(0, 320));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add Substitution'));
@@ -68,37 +68,57 @@ void main() {
         'Heavy Cream',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Substitute name'),
+        find.widgetWithText(TextFormField, 'Substitute name').first,
         'Coconut Cream',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Replacement ratio'),
+        find
+            .widgetWithText(TextFormField, 'Replacement quantity (optional)')
+            .first,
         '1 cup chilled coconut cream',
       );
+
+      // Add a second substitute without filling optional replacement quantity
       await tester.dragUntilVisible(
-        find.text('Save Substitution'),
+        find.text('Add Another Substitute'),
+        find.byType(ListView).last,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Another Substitute'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Substitute #2'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Substitute name').last,
+        'Greek Yogurt + Milk',
+      );
+
+      await tester.dragUntilVisible(
+        find.text('Save 2 Substitutes'),
         find.byType(ListView).last,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Substitution'));
+      await tester.tap(find.text('Save 2 Substitutes'));
       await tester.pumpAndSettle();
 
-      // Unique count should be 1 (not double-counted as 2)
-      expect(find.text('1'), findsWidgets);
-      expect(find.text('1 favourite  •  1 custom added'), findsOneWidget);
-      expect(find.text('Heavy Cream'), findsWidgets);
+      // Unique saved count should be 2 (not double-counted as 4)
+      expect(find.text('2'), findsWidgets);
+      expect(find.text('2 favourites  •  2 custom added'), findsOneWidget);
       expect(find.text('Coconut Cream'), findsWidgets);
+      expect(find.text('Greek Yogurt + Milk'), findsWidgets);
+      expect(find.text('1 cup → As needed'), findsWidgets);
 
       // Check smooth bottom navigation across all 4 sections
       await tester.tap(find.text('My Subs'));
       await tester.pumpAndSettle();
       expect(find.text('My Substitutions'), findsOneWidget);
-      expect(find.text('My Custom (1)'), findsOneWidget);
+      expect(find.text('My Custom (2)'), findsOneWidget);
 
       await tester.tap(find.text('Favourites'));
       await tester.pumpAndSettle();
-      expect(find.text('Favourites (1)'), findsOneWidget);
+      expect(find.text('Favourites (2)'), findsOneWidget);
       expect(find.text('Recent (0)'), findsOneWidget);
 
       await tester.tap(find.text('Settings'));

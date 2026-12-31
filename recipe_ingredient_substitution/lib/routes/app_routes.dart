@@ -28,8 +28,11 @@ abstract final class AppRoutes {
           settings: settings,
         );
       case addSubstitution:
+        final arg = settings.arguments;
         return _buildSmoothRoute<bool>(
-          page: const AddSubstitutionScreen(),
+          page: AddSubstitutionScreen(
+            initialIngredient: arg is Ingredient ? arg : null,
+          ),
           settings: settings,
         );
       case addOriginalIngredient:

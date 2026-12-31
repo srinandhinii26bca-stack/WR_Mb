@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
+import '../../providers/substitution_provider.dart';
+import '../../routes/app_routes.dart';
 import '../../widgets/widgets.dart';
 
 class IngredientDetailScreen extends StatelessWidget {
@@ -17,8 +19,11 @@ class IngredientDetailScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final savedProvider = context.watch<SavedProvider>();
-    final isFavorite = savedProvider.isFavorite(ingredient.id);
-    final style = CategoryStyle.forCategory(ingredient.category);
+    final liveIngredient =
+        context.watch<SubstitutionProvider>().findById(ingredient.id) ??
+        ingredient;
+    final isFavorite = savedProvider.isFavorite(liveIngredient.id);
+    final style = CategoryStyle.forCategory(liveIngredient.category);
 
     return Scaffold(
       appBar: AppBar(
@@ -114,22 +119,26 @@ class IngredientDetailScreen extends StatelessWidget {
           SectionHeader(
             title: 'Best Substitutions',
             subtitle: 'Tap any swap to save it to your recent lookups.',
-            count: ingredient.substitutions.length,
+            count: liveIngredient.substitutions.length,
+            actionLabel: 'Add swap',
+            onAction: () => Navigator.of(
+              context,
+            ).pushNamed(AppRoutes.addSubstitution, arguments: liveIngredient),
           ),
           const SizedBox(height: AppSpacing.sm + 2),
-          for (final sub in ingredient.substitutions)
+          for (final sub in liveIngredient.substitutions)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
               child: SubstitutionCard(
                 substitution: sub,
-                defaultUnit: ingredient.defaultUnit,
+                defaultUnit: liveIngredient.defaultUnit,
                 isFavorite: savedProvider.isSubstitutionFavorite(
-                  ingredient.id,
+                  liveIngredient.id,
                   sub.id,
                 ),
                 onToggleFavorite: () async {
                   final added = await savedProvider.toggleFavoriteSubstitution(
-                    ingredientId: ingredient.id,
+                    ingredientId: liveIngredient.id,
                     substitutionId: sub.id,
                   );
                   if (!context.mounted) return;
@@ -146,8 +155,8 @@ class IngredientDetailScreen extends StatelessWidget {
                 },
                 onTap: () {
                   savedProvider.recordView(
-                    ingredientId: ingredient.id,
-                    ingredientName: ingredient.name,
+                    ingredientId: liveIngredient.id,
+                    ingredientName: liveIngredient.name,
                     substitutionName: sub.name,
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
