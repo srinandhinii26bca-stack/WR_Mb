@@ -106,14 +106,25 @@ class DatabaseHelper {
       final categoryId = await _ensureCategoryId(txn, card.category);
       final encodedTags = card.dietaryTags.map((t) => t.name).join(',');
 
-      await txn.insert(DatabaseSchema.tableSubstitutionCards, {
-        'id': card.id,
+      final cardData = <String, Object?>{
         'category_id': categoryId,
         'is_favorite': card.isFavorite ? 1 : 0,
         'dietary_tags': encodedTags,
         'created_at': card.createdAt.toIso8601String(),
         'updated_at': card.updatedAt.toIso8601String(),
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      };
+      final updatedCount = await txn.update(
+        DatabaseSchema.tableSubstitutionCards,
+        cardData,
+        where: 'id = ?',
+        whereArgs: [card.id],
+      );
+      if (updatedCount == 0) {
+        await txn.insert(DatabaseSchema.tableSubstitutionCards, {
+          'id': card.id,
+          ...cardData,
+        });
+      }
 
       await txn.delete(
         DatabaseSchema.tableOriginalIngredients,
@@ -489,6 +500,19 @@ class DatabaseHelper {
         where: 'item_key = ? AND item_type = ?',
         whereArgs: [itemKey, itemType],
       );
+    }
+
+    // Keep custom_substitutions.is_favorite in sync with favorite_items.
+    if (itemType == 'substitution') {
+      final parts = itemKey.split('::');
+      if (parts.length == 2) {
+        await db.update(
+          DatabaseSchema.tableCustomSubstitutions,
+          {'is_favorite': isFavorite ? 1 : 0},
+          where: 'id = ?',
+          whereArgs: [parts[1]],
+        );
+      }
     }
   }
 
