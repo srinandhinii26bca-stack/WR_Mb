@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/form_validators.dart';
 import '../../models/cooking_note.dart';
 import '../../providers/saved_provider.dart';
 import '../../widgets/widgets.dart';
@@ -91,12 +92,10 @@ class _AddCookingNoteScreenState extends State<AddCookingNoteScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate() || _isSaving) return;
     if (!_hasAnyNoteText) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please fill in at least one cooking note observation.',
-          ),
-        ),
+      showAppNotification(
+        context,
+        'Please fill in at least one cooking note observation.',
+        isError: true,
       );
       return;
     }
@@ -120,14 +119,11 @@ class _AddCookingNoteScreenState extends State<AddCookingNoteScreen> {
     );
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _isEditing
-              ? 'Updated cooking note for ${note.ingredientName}.'
-              : 'Saved cooking note for ${note.ingredientName}.',
-        ),
-      ),
+    showAppNotification(
+      context,
+      _isEditing
+          ? 'Updated cooking note for ${note.ingredientName}.'
+          : 'Saved cooking note for ${note.ingredientName}.',
     );
     Navigator.of(context).pop(note);
   }
@@ -158,12 +154,10 @@ class _AddCookingNoteScreenState extends State<AddCookingNoteScreen> {
                     hintText: 'e.g., Buttermilk',
                     prefixIcon: Icons.restaurant_outlined,
                     textCapitalization: TextCapitalization.words,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter an ingredient name.';
-                      }
-                      return null;
-                    },
+                    validator: (value) => FormValidators.validateIngredientName(
+                      value,
+                      label: 'Ingredient name',
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppTextField(

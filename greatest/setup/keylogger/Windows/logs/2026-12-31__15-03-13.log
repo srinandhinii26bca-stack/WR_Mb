@@ -16,4 +16,8 @@ git_push
 [LSHIFT]Inger[BACKSPACE][BACKSPACE]rediebt[BACKSPACE][BACKSPACE]nt_categories[RSHIFT]
 [LSHIFT]Most_fe[BACKSPACE]requently_used_substitutions[LCONTROL]a[LCONTROL]x[LCONTROL]z
 [LSHIFT][LSHIFT][LSHIFT][LSHIFT]Input_[LSHIFT]Validation_and_[LSHIFT]Deployment[RSHIFT]
-[LSHIFT][LSHIFT]Implement_proper_form_validation._[RSHIFT]Prevent_empty_ingerdient_names_,_duplicate_records_where_inappropriate_ab[BACKSPACE]nd_invalid_quantities_._[LSHIFT]Display_understan
+[LSHIFT][LSHIFT]Implement_proper_form_validation._[RSHIFT]Prevent_empty_ingerdient_names_,_duplicate_records_where_inappropriate_ab[BACKSPACE]nd_invalid_quantities_._[LSHIFT]Display_understandable_w[BACKSPACE]erro[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]error_messages_and_successs_notificationx[BACKSPACE]sgit_add_.
+git_commit_-_[BACKSPACE]m_[RIGHT][BACKSPACE]_[RSHIFT]'sorting_[RSHIFT]'
+git_push
+offline_functionality_[RSHIFT]
+ensure_that_the_applicar[BACKSPACE]tion_works_completely_offline_using_the_local_sqlite_database.users_should_be_able_to_add_,_search_,_edit_,_and_delete_substitution_cards_without_an_internet_connection_[LCONTROL]ax

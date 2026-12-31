@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_categories.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/form_validators.dart';
 import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
@@ -62,10 +63,9 @@ class _AddOriginalIngredientScreenState
 
     if (!mounted) return;
     final quantityNote = entry.hasQuantity ? ' (${entry.quantity})' : '';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Added missing ingredient: ${entry.name}$quantityNote.'),
-      ),
+    showAppNotification(
+      context,
+      'Added missing ingredient: ${entry.name}$quantityNote.',
     );
 
     if (openMatched != null) {
@@ -109,10 +109,17 @@ class _AddOriginalIngredientScreenState
                     prefixIcon: Icons.restaurant_outlined,
                     textCapitalization: TextCapitalization.words,
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter the missing ingredient name.';
-                      }
-                      return null;
+                      final existingNames = context
+                          .read<SavedProvider>()
+                          .originalIngredients
+                          .map((entry) => entry.name);
+                      return FormValidators.validateIngredientName(
+                        value,
+                        label: 'Ingredient name',
+                        existingNames: existingNames,
+                        duplicateMessage:
+                            '"${value?.trim()}" is already in your missing ingredients list.',
+                      );
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -156,6 +163,10 @@ class _AddOriginalIngredientScreenState
                     hintText: 'e.g., 1 cup, 2 tbsp, 200 g',
                     prefixIcon: Icons.scale_outlined,
                     textInputAction: TextInputAction.done,
+                    validator: (value) => FormValidators.validateQuantity(
+                      value,
+                      label: 'Quantity',
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs + 2),
                   Text('Quick amounts', style: theme.textTheme.bodySmall),

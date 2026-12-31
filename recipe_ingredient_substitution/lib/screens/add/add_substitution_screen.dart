@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_categories.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/form_validators.dart';
 import '../../models/dietary_tag.dart';
 import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
@@ -93,7 +94,21 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _isSaving) return;
+    if (_isSaving) return;
+    final isFormValid = _formKey.currentState!.validate();
+    final hasDuplicates = FormValidators.hasDuplicateNames(
+      _substituteFields.map((g) => g.nameController.text),
+    );
+    if (!isFormValid || hasDuplicates) {
+      showAppNotification(
+        context,
+        hasDuplicates
+            ? 'Each substitute ingredient must have a unique name.'
+            : 'Please fix the highlighted fields before saving.',
+        isError: true,
+      );
+      return;
+    }
 
     setState(() => _isSaving = true);
     final savedProvider = context.read<SavedProvider>();
@@ -123,9 +138,7 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
     final message = count == 1
         ? 'Added "${created.first.substitution.name}" for ${created.first.ingredientName}.'
         : 'Added $count substitutes for ${created.first.ingredientName}.';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showAppNotification(context, message);
     Navigator.of(context).pop(true);
   }
 
@@ -154,12 +167,10 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                     hintText: 'e.g., Heavy Cream',
                     prefixIcon: Icons.kitchen_outlined,
                     textCapitalization: TextCapitalization.words,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter an ingredient name.';
-                      }
-                      return null;
-                    },
+                    validator: (value) => FormValidators.validateIngredientName(
+                      value,
+                      label: 'Ingredient name',
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
@@ -194,12 +205,11 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                           controller: _unitController,
                           labelText: 'Base unit',
                           hintText: '1 cup',
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Enter unit.';
-                            }
-                            return null;
-                          },
+                          validator: (value) => FormValidators.validateQuantity(
+                            value,
+                            isRequired: true,
+                            label: 'Base unit',
+                          ),
                         ),
                       ),
                     ],
@@ -257,12 +267,11 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                             hintText: 'e.g., Coconut Cream',
                             prefixIcon: Icons.swap_horiz_rounded,
                             textCapitalization: TextCapitalization.words,
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Please enter a substitute name.';
-                              }
-                              return null;
-                            },
+                            validator: (value) =>
+                                FormValidators.validateIngredientName(
+                                  value,
+                                  label: 'Substitute name',
+                                ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           AppTextField(
@@ -270,6 +279,11 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                             labelText: 'Replacement quantity (optional)',
                             hintText: 'e.g., 1 cup, 2 tbsp, 3 tsp, 150 g',
                             prefixIcon: Icons.scale_outlined,
+                            validator: (value) =>
+                                FormValidators.validateQuantity(
+                                  value,
+                                  label: 'Replacement quantity',
+                                ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           QuantityUnitChips(

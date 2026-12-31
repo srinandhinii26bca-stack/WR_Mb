@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_categories.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/form_validators.dart';
 import '../../models/dietary_tag.dart';
 import '../../models/substitution_card_record.dart';
 import '../../providers/saved_provider.dart';
@@ -168,15 +169,9 @@ class _SaveSubstitutionCardScreenState
   }
 
   bool _hasDuplicateSubstitutes() {
-    final seen = <String>{};
-    for (final group in _substituteGroups) {
-      final name = group.nameController.text.trim().toLowerCase();
-      if (name.isEmpty) continue;
-      if (!seen.add(name)) {
-        return true;
-      }
-    }
-    return false;
+    return FormValidators.hasDuplicateNames(
+      _substituteGroups.map((group) => group.nameController.text),
+    );
   }
 
   Future<void> _handleCancel() async {
@@ -225,10 +220,10 @@ class _SaveSubstitutionCardScreenState
     }
 
     if (!isFormValid || hasDuplicates) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fix the highlighted fields before saving.'),
-        ),
+      showAppNotification(
+        context,
+        'Please fix the highlighted fields before saving.',
+        isError: true,
       );
       return;
     }
@@ -260,14 +255,11 @@ class _SaveSubstitutionCardScreenState
     );
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _isEditing
-              ? 'Updated substitution card for ${card.originalName}.'
-              : 'Saved substitution card for ${card.originalName}.',
-        ),
-      ),
+    showAppNotification(
+      context,
+      _isEditing
+          ? 'Updated substitution card for ${card.originalName}.'
+          : 'Saved substitution card for ${card.originalName}.',
     );
     Navigator.of(context).pop(card);
   }
@@ -320,10 +312,18 @@ class _SaveSubstitutionCardScreenState
                       prefixIcon: Icons.restaurant_outlined,
                       textCapitalization: TextCapitalization.words,
                       validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Original ingredient name is required.';
-                        }
-                        return null;
+                        final existingCards = context
+                            .read<SavedProvider>()
+                            .substitutionCards
+                            .map((c) => c.originalName);
+                        return FormValidators.validateIngredientName(
+                          value,
+                          label: 'Original ingredient name',
+                          existingNames: existingCards,
+                          ignoreName: widget.existingCard?.originalName,
+                          duplicateMessage:
+                              'A substitution card for "${value?.trim()}" already exists. Edit the existing card instead.',
+                        );
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -369,6 +369,10 @@ class _SaveSubstitutionCardScreenState
                       labelText: 'Quantity (optional)',
                       hintText: 'e.g., 1 cup, 2 tbsp, 200 g',
                       prefixIcon: Icons.scale_outlined,
+                      validator: (value) => FormValidators.validateQuantity(
+                        value,
+                        label: 'Quantity',
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(
@@ -475,12 +479,11 @@ class _SaveSubstitutionCardScreenState
                               hintText: 'e.g., Milk + Lemon Juice',
                               prefixIcon: Icons.swap_horiz_rounded,
                               textCapitalization: TextCapitalization.words,
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Substitute name is required.';
-                                }
-                                return null;
-                              },
+                              validator: (value) =>
+                                  FormValidators.validateIngredientName(
+                                    value,
+                                    label: 'Substitute name',
+                                  ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             AppTextField(
@@ -489,6 +492,11 @@ class _SaveSubstitutionCardScreenState
                               labelText: 'Replacement quantity (optional)',
                               hintText: 'e.g., 1 cup, 2 tbsp, 3 tsp, 150 g',
                               prefixIcon: Icons.scale_outlined,
+                              validator: (value) =>
+                                  FormValidators.validateQuantity(
+                                    value,
+                                    label: 'Replacement quantity',
+                                  ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             QuantityUnitChips(
