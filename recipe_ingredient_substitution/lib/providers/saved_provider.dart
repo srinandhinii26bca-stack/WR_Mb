@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/cooking_note.dart';
 import '../models/dietary_tag.dart';
 import '../models/original_ingredient_entry.dart';
 import '../models/saved_substitution_item.dart';
@@ -15,6 +16,7 @@ class SavedProvider extends ChangeNotifier {
       _favoriteSubstitutionKeys = _storage.loadFavoriteSubstitutionKeys(),
       _customSubstitutions = _storage.loadCustomSubstitutions(),
       _originalIngredients = _storage.loadOriginalIngredients(),
+      _cookingNotes = _storage.loadCookingNotes(),
       _history = _storage.loadHistory();
 
   final LocalStorageService _storage;
@@ -23,6 +25,7 @@ class SavedProvider extends ChangeNotifier {
   Set<String> _favoriteSubstitutionKeys;
   List<SavedSubstitutionItem> _customSubstitutions;
   List<OriginalIngredientEntry> _originalIngredients;
+  List<CookingNote> _cookingNotes;
   List<SubstitutionHistoryEntry> _history;
 
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
@@ -32,6 +35,7 @@ class SavedProvider extends ChangeNotifier {
       List.unmodifiable(_customSubstitutions);
   List<OriginalIngredientEntry> get originalIngredients =>
       List.unmodifiable(_originalIngredients);
+  List<CookingNote> get cookingNotes => List.unmodifiable(_cookingNotes);
   List<SubstitutionHistoryEntry> get history => List.unmodifiable(_history);
 
   /// Total unique count of saved substitutions (favorited + user-added custom swaps).
@@ -221,6 +225,66 @@ class SavedProvider extends ChangeNotifier {
         .toList();
     notifyListeners();
     await _storage.saveOriginalIngredients(_originalIngredients);
+  }
+
+  List<CookingNote> notesForIngredient(String ingredientId, String name) {
+    final normalizedName = name.trim().toLowerCase();
+    return _cookingNotes
+        .where(
+          (note) =>
+              note.ingredientId == ingredientId ||
+              note.ingredientName.trim().toLowerCase() == normalizedName,
+        )
+        .toList();
+  }
+
+  Future<CookingNote> saveCookingNote({
+    String? existingId,
+    required String ingredientId,
+    required String ingredientName,
+    String substitutionName = '',
+    String experience = '',
+    String preparationInstructions = '',
+    String tasteDifference = '',
+    String textureChanges = '',
+    String otherObservations = '',
+    int? rating,
+  }) async {
+    final trimmedName = ingredientName.trim();
+    final resolvedId = ingredientId.trim().isNotEmpty
+        ? ingredientId.trim()
+        : trimmedName
+              .toLowerCase()
+              .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+              .replaceAll(RegExp(r'^_+|_+$'), '');
+
+    final note = CookingNote(
+      id: existingId ?? 'note_${_uuid.v4()}',
+      ingredientId: resolvedId,
+      ingredientName: trimmedName,
+      substitutionName: substitutionName.trim(),
+      experience: experience.trim(),
+      preparationInstructions: preparationInstructions.trim(),
+      tasteDifference: tasteDifference.trim(),
+      textureChanges: textureChanges.trim(),
+      otherObservations: otherObservations.trim(),
+      rating: rating,
+      updatedAt: DateTime.now(),
+    );
+
+    _cookingNotes = [
+      note,
+      ..._cookingNotes.where((item) => item.id != note.id),
+    ];
+    notifyListeners();
+    await _storage.saveCookingNotes(_cookingNotes);
+    return note;
+  }
+
+  Future<void> deleteCookingNote(String id) async {
+    _cookingNotes = _cookingNotes.where((item) => item.id != id).toList();
+    notifyListeners();
+    await _storage.saveCookingNotes(_cookingNotes);
   }
 
   Future<void> recordView({

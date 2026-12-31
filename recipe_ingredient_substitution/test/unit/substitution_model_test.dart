@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recipe_ingredient_substitution/models/cooking_note.dart';
 import 'package:recipe_ingredient_substitution/models/dietary_tag.dart';
 import 'package:recipe_ingredient_substitution/models/ingredient.dart';
 import 'package:recipe_ingredient_substitution/models/original_ingredient_entry.dart';
@@ -60,5 +61,33 @@ void main() {
     );
     expect(roundTrippedWithoutQty.hasQuantity, isFalse);
     expect(roundTrippedWithoutQty.displayQuantity, 'As needed');
+  });
+
+  test('CookingNote serializes all observation sections cleanly', () {
+    final note = CookingNote(
+      id: 'note_1',
+      ingredientId: 'buttermilk',
+      ingredientName: 'Buttermilk',
+      substitutionName: 'Milk + Lemon Juice',
+      experience: 'Worked great in Sunday pancakes.',
+      preparationInstructions: 'Rest 8 minutes before mixing.',
+      tasteDifference: 'Slightly milder tang.',
+      textureChanges: 'Fluffy crumb and tender edges.',
+      otherObservations: 'Use fresh lemon juice for best acidity.',
+      rating: 5,
+      updatedAt: DateTime(2026, 12, 31, 12, 30),
+    );
+
+    final roundTripped = CookingNote.fromJson(note.toJson());
+    expect(roundTripped.hasAnyContent, isTrue);
+    expect(roundTripped.substitutionName, 'Milk + Lemon Juice');
+    expect(roundTripped.preparationInstructions, 'Rest 8 minutes before mixing.');
+    expect(roundTripped.tasteDifference, 'Slightly milder tang.');
+    expect(roundTripped.textureChanges, 'Fluffy crumb and tender edges.');
+    expect(
+      roundTripped.otherObservations,
+      'Use fresh lemon juice for best acidity.',
+    );
+    expect(roundTripped.rating, 5);
   });
 }

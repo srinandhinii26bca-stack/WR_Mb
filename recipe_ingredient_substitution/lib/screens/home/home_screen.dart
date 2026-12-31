@@ -8,6 +8,7 @@ import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/widgets.dart';
+import '../notes/add_cooking_note_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onOpenSearch});
@@ -38,6 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openAddOriginalIngredient() {
     Navigator.of(context).pushNamed(AppRoutes.addOriginalIngredient);
+  }
+
+  void _openAddCookingNote() {
+    Navigator.of(context).pushNamed(AppRoutes.addCookingNote);
   }
 
   @override
@@ -282,6 +287,38 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             }
                           },
+                        ),
+                      ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionHeader(
+                    title: 'Cooking Notes',
+                    count: savedProvider.cookingNotes.length,
+                    actionLabel: 'Add note',
+                    onAction: _openAddCookingNote,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  if (savedProvider.cookingNotes.isEmpty)
+                    _EmptyDashboardCard(
+                      icon: Icons.edit_note_rounded,
+                      iconColor: colorScheme.tertiary,
+                      title: 'Capture your cooking observations',
+                      subtitle:
+                          'Record prep instructions, taste differences, and texture changes after trying a swap.',
+                      buttonLabel: 'Add Cooking Note',
+                      onTap: _openAddCookingNote,
+                    )
+                  else
+                    for (final note in savedProvider.cookingNotes.take(2))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: CookingNoteCard(
+                          note: note,
+                          onEdit: () => Navigator.of(context).pushNamed(
+                            AppRoutes.addCookingNote,
+                            arguments: CookingNoteRouteArgs(existingNote: note),
+                          ),
+                          onDelete: () =>
+                              savedProvider.deleteCookingNote(note.id),
                         ),
                       ),
                 ],

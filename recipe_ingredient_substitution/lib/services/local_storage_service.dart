@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/cooking_note.dart';
 import '../models/dietary_tag.dart';
 import '../models/original_ingredient_entry.dart';
 import '../models/saved_substitution_item.dart';
@@ -93,6 +94,19 @@ class LocalStorageService {
   Future<void> saveOriginalIngredients(List<OriginalIngredientEntry> items) {
     final encoded = items.map((item) => jsonEncode(item.toJson())).toList();
     return _prefs.setStringList(AppConstants.keyOriginalIngredients, encoded);
+  }
+
+  List<CookingNote> loadCookingNotes() {
+    final rawList = _prefs.getStringList(AppConstants.keyCookingNotes) ?? const [];
+    return rawList
+        .map((item) => jsonDecode(item) as Map<String, dynamic>)
+        .map(CookingNote.fromJson)
+        .toList();
+  }
+
+  Future<void> saveCookingNotes(List<CookingNote> notes) {
+    final encoded = notes.map((note) => jsonEncode(note.toJson())).toList();
+    return _prefs.setStringList(AppConstants.keyCookingNotes, encoded);
   }
 
   List<SubstitutionHistoryEntry> loadHistory() {

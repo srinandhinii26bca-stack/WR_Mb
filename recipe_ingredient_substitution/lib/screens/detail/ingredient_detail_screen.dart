@@ -7,6 +7,7 @@ import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/widgets.dart';
+import '../notes/add_cooking_note_screen.dart';
 
 class IngredientDetailScreen extends StatelessWidget {
   const IngredientDetailScreen({super.key, required this.ingredient});
@@ -168,6 +169,90 @@ class IngredientDetailScreen extends StatelessWidget {
                 },
               ),
             ),
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(
+            title: 'Cooking Notes',
+            subtitle:
+                'Record your experience, taste, texture, and prep observations.',
+            count: savedProvider
+                .notesForIngredient(liveIngredient.id, liveIngredient.name)
+                .length,
+            actionLabel: 'Add note',
+            onAction: () => Navigator.of(context).pushNamed(
+              AppRoutes.addCookingNote,
+              arguments: CookingNoteRouteArgs(
+                ingredientId: liveIngredient.id,
+                ingredientName: liveIngredient.name,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Builder(
+            builder: (context) {
+              final notes = savedProvider.notesForIngredient(
+                liveIngredient.id,
+                liveIngredient.name,
+              );
+              if (notes.isEmpty) {
+                return Card(
+                  child: Padding(
+                    padding: AppSpacing.cardPadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'No cooking notes yet for ${liveIngredient.name}',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          'Save prep steps, taste differences, texture changes, or tips after trying a swap.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppButton(
+                          label: 'Add Cooking Note',
+                          icon: Icons.edit_note_rounded,
+                          variant: AppButtonVariant.tonal,
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            AppRoutes.addCookingNote,
+                            arguments: CookingNoteRouteArgs(
+                              ingredientId: liveIngredient.id,
+                              ingredientName: liveIngredient.name,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              return Column(
+                children: [
+                  for (final note in notes)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: CookingNoteCard(
+                        note: note,
+                        onEdit: () => Navigator.of(context).pushNamed(
+                          AppRoutes.addCookingNote,
+                          arguments: CookingNoteRouteArgs(existingNote: note),
+                        ),
+                        onDelete: () async {
+                          await savedProvider.deleteCookingNote(note.id);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Cooking note deleted.'),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
