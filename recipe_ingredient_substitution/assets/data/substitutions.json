@@ -1,0 +1,119 @@
+[
+  {
+    "id": "buttermilk",
+    "name": "Buttermilk",
+    "category": "Dairy",
+    "defaultUnit": "1 cup",
+    "description": "Adds acidity and tenderness to pancakes, cakes, biscuits, and marinades.",
+    "substitutions": [
+      {
+        "id": "sub_milk_lemon",
+        "name": "Milk + Lemon Juice or Vinegar",
+        "ratio": "1 cup milk + 1 tbsp lemon juice or white vinegar",
+        "bestFor": "Baking, pancakes, muffins",
+        "notes": "Stir and let rest for 5-10 minutes until slightly curdled.",
+        "dietaryTags": ["vegetarian", "eggFree", "nutFree", "glutenFree"],
+        "confidence": "High"
+      },
+      {
+        "id": "sub_plain_yogurt",
+        "name": "Plain Yogurt + Water",
+        "ratio": "3/4 cup plain yogurt + 1/4 cup water",
+        "bestFor": "Cakes, quick breads, dressings",
+        "notes": "Provides similar tanginess and moisture.",
+        "dietaryTags": ["vegetarian", "eggFree", "nutFree", "glutenFree"],
+        "confidence": "High"
+      },
+      {
+        "id": "sub_oat_milk_vinegar",
+        "name": "Plant Milk + Apple Cider Vinegar",
+        "ratio": "1 cup soy or oat milk + 1 tbsp vinegar",
+        "bestFor": "Vegan baking",
+        "notes": "Soy milk curdles best for baking structure.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "vegetarian", "glutenFree"],
+        "confidence": "High"
+      }
+    ]
+  },
+  {
+    "id": "egg",
+    "name": "Egg (for baking)",
+    "category": "Baking",
+    "defaultUnit": "1 large egg",
+    "description": "Provides binding, leavening, moisture, and structure in baked goods.",
+    "substitutions": [
+      {
+        "id": "sub_flax_egg",
+        "name": "Flax Egg",
+        "ratio": "1 tbsp ground flaxseed + 3 tbsp warm water",
+        "bestFor": "Muffins, pancakes, dense cookies",
+        "notes": "Mix and rest 5 minutes until gelled.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "nutFree", "glutenFree", "vegetarian"],
+        "confidence": "High"
+      },
+      {
+        "id": "sub_applesauce",
+        "name": "Unsweetened Applesauce",
+        "ratio": "1/4 cup applesauce",
+        "bestFor": "Moist cakes, brownies, muffins",
+        "notes": "Adds moisture and subtle sweetness; not ideal for crisp cookies.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "nutFree", "glutenFree", "vegetarian"],
+        "confidence": "Medium"
+      }
+    ]
+  },
+  {
+    "id": "all_purpose_flour",
+    "name": "All-Purpose Flour",
+    "category": "Grains & Flour",
+    "defaultUnit": "1 cup",
+    "description": "Standard wheat flour used for baking, thickening, and coating.",
+    "substitutions": [
+      {
+        "id": "sub_oat_flour",
+        "name": "Oat Flour",
+        "ratio": "1 cup + 2 tbsp oat flour",
+        "bestFor": "Pancakes, muffins, cookies",
+        "notes": "Use certified gluten-free oats when needed; yields a softer crumb.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "nutFree", "glutenFree", "vegetarian"],
+        "confidence": "Medium"
+      },
+      {
+        "id": "sub_gf_blend",
+        "name": "1-to-1 Gluten-Free Flour Blend",
+        "ratio": "1 cup blend (with xanthan gum)",
+        "bestFor": "Most cakes, cookies, quick breads",
+        "notes": "Closest direct swap for all-purpose flour.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "nutFree", "glutenFree", "vegetarian"],
+        "confidence": "High"
+      }
+    ]
+  },
+  {
+    "id": "butter",
+    "name": "Unsalted Butter",
+    "category": "Fats & Oils",
+    "defaultUnit": "1 cup",
+    "description": "Adds richness, flavor, tenderness, and flakiness to sweet and savory dishes.",
+    "substitutions": [
+      {
+        "id": "sub_coconut_oil",
+        "name": "Coconut Oil (solid)",
+        "ratio": "3/4 cup coconut oil",
+        "bestFor": "Baking, sauteing",
+        "notes": "Use refined coconut oil for a neutral flavor.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "glutenFree", "vegetarian"],
+        "confidence": "High"
+      },
+      {
+        "id": "sub_olive_oil",
+        "name": "Olive Oil",
+        "ratio": "3/4 cup olive oil",
+        "bestFor": "Savory dishes, quick breads, cakes",
+        "notes": "Best in recipes where butter does not need to be creamed.",
+        "dietaryTags": ["vegan", "dairyFree", "eggFree", "nutFree", "glutenFree", "vegetarian"],
+        "confidence": "High"
+      }
+    ]
+  }
+]

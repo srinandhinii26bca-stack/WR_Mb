@@ -1,0 +1,99 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants/app_constants.dart';
+import '../models/dietary_tag.dart';
+import '../models/saved_substitution_item.dart';
+import '../models/substitution_history_entry.dart';
+
+class LocalStorageService {
+  LocalStorageService(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  ThemeMode loadThemeMode() {
+    final value = _prefs.getString(AppConstants.keyThemeMode);
+    return switch (value) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) {
+    return _prefs.setString(AppConstants.keyThemeMode, mode.name);
+  }
+
+  Set<DietaryTag> loadDefaultDietaryTags() {
+    final values =
+        _prefs.getStringList(AppConstants.keyDefaultDietaryTags) ?? const [];
+    return values.map(DietaryTag.fromName).whereType<DietaryTag>().toSet();
+  }
+
+  Future<void> saveDefaultDietaryTags(Set<DietaryTag> tags) {
+    return _prefs.setStringList(
+      AppConstants.keyDefaultDietaryTags,
+      tags.map((tag) => tag.name).toList(),
+    );
+  }
+
+  Set<String> loadFavoriteIds() {
+    final values =
+        _prefs.getStringList(AppConstants.keyFavoriteIngredientIds) ?? const [];
+    return values.toSet();
+  }
+
+  Future<void> saveFavoriteIds(Set<String> ids) {
+    return _prefs.setStringList(
+      AppConstants.keyFavoriteIngredientIds,
+      ids.toList(),
+    );
+  }
+
+  Set<String> loadFavoriteSubstitutionKeys() {
+    final values =
+        _prefs.getStringList(AppConstants.keyFavoriteSubstitutionKeys) ??
+        const [];
+    return values.toSet();
+  }
+
+  Future<void> saveFavoriteSubstitutionKeys(Set<String> keys) {
+    return _prefs.setStringList(
+      AppConstants.keyFavoriteSubstitutionKeys,
+      keys.toList(),
+    );
+  }
+
+  List<SavedSubstitutionItem> loadCustomSubstitutions() {
+    final rawList =
+        _prefs.getStringList(AppConstants.keyCustomSubstitutions) ?? const [];
+    return rawList
+        .map((item) => jsonDecode(item) as Map<String, dynamic>)
+        .map(SavedSubstitutionItem.fromJson)
+        .toList();
+  }
+
+  Future<void> saveCustomSubstitutions(List<SavedSubstitutionItem> items) {
+    final encoded = items.map((item) => jsonEncode(item.toJson())).toList();
+    return _prefs.setStringList(AppConstants.keyCustomSubstitutions, encoded);
+  }
+
+  List<SubstitutionHistoryEntry> loadHistory() {
+    final rawList =
+        _prefs.getStringList(AppConstants.keySubstitutionHistory) ?? const [];
+    return rawList
+        .map((item) => jsonDecode(item) as Map<String, dynamic>)
+        .map(SubstitutionHistoryEntry.fromJson)
+        .toList();
+  }
+
+  Future<void> saveHistory(List<SubstitutionHistoryEntry> entries) {
+    final encoded = entries
+        .take(AppConstants.maxHistoryEntries)
+        .map((entry) => jsonEncode(entry.toJson()))
+        .toList();
+    return _prefs.setStringList(AppConstants.keySubstitutionHistory, encoded);
+  }
+}
