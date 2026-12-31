@@ -62,11 +62,13 @@ class CategoryLabel extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: AppSpacing.xxs),
           ],
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(color: fg),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(color: fg),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

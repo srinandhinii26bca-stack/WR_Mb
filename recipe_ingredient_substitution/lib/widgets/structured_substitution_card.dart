@@ -163,11 +163,15 @@ class StructuredSubstitutionCard extends StatelessWidget {
                       color: colorScheme.primary,
                     ),
                     const SizedBox(width: AppSpacing.xxs + 2),
-                    Text(
-                      'SUBSTITUTE INGREDIENTS (${card.substitutes.length})',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                        letterSpacing: 0.6,
+                    Flexible(
+                      child: Text(
+                        'SUBSTITUTE INGREDIENTS (${card.substitutes.length})',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.primary,
+                          letterSpacing: 0.6,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -192,30 +196,40 @@ class StructuredSubstitutionCard extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(AppRadii.sm),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '${i + 1}.',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: Text(
-                              card.substitutes[i].name,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${i + 1}.',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onPrimaryContainer,
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  card.substitutes[i].name,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: AppSpacing.xs),
-                          CategoryLabel(
-                            label: card.substitutes[i].displayQuantity,
-                            color: colorScheme.onPrimaryContainer,
-                            backgroundColor: colorScheme.surface.withValues(
-                              alpha: isDark ? 0.3 : 0.75,
+                          const SizedBox(height: AppSpacing.xxs + 2),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 18),
+                            child: CategoryLabel(
+                              label: card.substitutes[i].displayQuantity,
+                              icon: Icons.scale_outlined,
+                              color: colorScheme.onPrimaryContainer,
+                              backgroundColor: colorScheme.surface.withValues(
+                                alpha: isDark ? 0.3 : 0.75,
+                              ),
                             ),
                           ),
                         ],

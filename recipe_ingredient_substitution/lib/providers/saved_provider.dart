@@ -17,12 +17,20 @@ import '../services/local_storage_service.dart';
 
 class SavedProvider extends ChangeNotifier {
   SavedProvider(this._storage, {this._database})
-    : _favoriteIds = _storage.loadFavoriteIds(),
-      _favoriteSubstitutionKeys = _storage.loadFavoriteSubstitutionKeys(),
-      _customSubstitutions = _storage.loadCustomSubstitutions(),
-      _originalIngredients = _storage.loadOriginalIngredients(),
-      _cookingNotes = _storage.loadCookingNotes(),
-      _substitutionCards = _storage.loadSubstitutionCards(),
+    : _favoriteIds = _database == null ? _storage.loadFavoriteIds() : {},
+      _favoriteSubstitutionKeys = _database == null
+          ? _storage.loadFavoriteSubstitutionKeys()
+          : {},
+      _customSubstitutions = _database == null
+          ? _storage.loadCustomSubstitutions()
+          : const [],
+      _originalIngredients = _database == null
+          ? _storage.loadOriginalIngredients()
+          : const [],
+      _cookingNotes = _database == null ? _storage.loadCookingNotes() : const [],
+      _substitutionCards = _database == null
+          ? _storage.loadSubstitutionCards()
+          : const [],
       _history = _storage.loadHistory();
 
   final LocalStorageService _storage;
@@ -61,14 +69,21 @@ class SavedProvider extends ChangeNotifier {
 
     await _migrateLegacyPrefsIfNeeded(db);
 
-    _substitutionCards = await db.fetchSubstitutionCards();
-    _originalIngredients = await db.fetchOriginalIngredients();
-    _cookingNotes = await db.fetchCookingNotes();
-    _customSubstitutions = await db.fetchCustomSubstitutions();
-    _favoriteIds = await db.fetchFavoriteKeysByType('ingredient');
-    _favoriteSubstitutionKeys = await db.fetchFavoriteKeysByType(
-      'substitution',
-    );
+    final results = await Future.wait<Object>([
+      db.fetchSubstitutionCards(),
+      db.fetchOriginalIngredients(),
+      db.fetchCookingNotes(),
+      db.fetchCustomSubstitutions(),
+      db.fetchFavoriteKeysByType('ingredient'),
+      db.fetchFavoriteKeysByType('substitution'),
+    ]);
+
+    _substitutionCards = results[0] as List<SubstitutionCardRecord>;
+    _originalIngredients = results[1] as List<OriginalIngredientEntry>;
+    _cookingNotes = results[2] as List<CookingNote>;
+    _customSubstitutions = results[3] as List<SavedSubstitutionItem>;
+    _favoriteIds = results[4] as Set<String>;
+    _favoriteSubstitutionKeys = results[5] as Set<String>;
     _isDatabaseLoaded = true;
     notifyListeners();
   }

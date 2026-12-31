@@ -41,7 +41,14 @@ class AppButton extends StatelessWidget {
         else if (icon != null)
           Icon(icon, size: 19),
         if (isLoading || icon != null) const SizedBox(width: AppSpacing.xs),
-        Text(label),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ),
       ],
     );
 

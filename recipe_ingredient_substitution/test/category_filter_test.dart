@@ -89,23 +89,36 @@ void main() {
     await tester.tap(find.text('Cards (2)'));
     await tester.pumpAndSettle();
 
-    // Verify both cards are available (newest first: White Sugar above Heavy Cream)
+    // Verify both cards are present inside the scrollable view
+    final mainScroll = find.byType(CustomScrollView).first;
     expect(find.text('White Sugar'), findsOneWidget);
     await tester.dragUntilVisible(
       find.text('Heavy Cream'),
-      find.byType(ListView).last,
+      mainScroll,
       const Offset(0, -250),
     );
     await tester.pumpAndSettle();
     expect(find.text('Heavy Cream'), findsOneWidget);
 
+    // Scroll back to top so the category filter bar is visible
+    await tester.fling(mainScroll, const Offset(0, 1200), 2000);
+    await tester.pumpAndSettle();
+
     // Filter to Dairy Products
     await tester.tap(find.widgetWithText(ChoiceChip, 'Dairy Products'));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Heavy Cream'),
+      mainScroll,
+      const Offset(0, -200),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Heavy Cream'), findsOneWidget);
     expect(find.text('White Sugar'), findsNothing);
 
-    // Scroll horizontal category bar to Sweeteners and filter
+    // Scroll back up to category bar and filter to Sweeteners
+    await tester.fling(mainScroll, const Offset(0, 1200), 2000);
+    await tester.pumpAndSettle();
     final categoryBarList = find.byType(ListView).first;
     await tester.dragUntilVisible(
       find.widgetWithText(ChoiceChip, 'Sweeteners'),
@@ -115,16 +128,30 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Sweeteners'));
     await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('White Sugar'),
+      mainScroll,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('White Sugar'), findsOneWidget);
     expect(find.text('Heavy Cream'), findsNothing);
 
-    // Reset filter shows all cards again
+    // Scroll back up, reset filter, and verify both cards are shown again
+    await tester.fling(mainScroll, const Offset(0, 1200), 2000);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('White Sugar'),
+      mainScroll,
+      const Offset(0, -200),
+    );
     await tester.pumpAndSettle();
     expect(find.text('White Sugar'), findsOneWidget);
     await tester.dragUntilVisible(
       find.text('Heavy Cream'),
-      find.byType(ListView).last,
+      mainScroll,
       const Offset(0, -250),
     );
     await tester.pumpAndSettle();
