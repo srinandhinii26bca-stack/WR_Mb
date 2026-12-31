@@ -107,6 +107,32 @@ void main() {
       await tester.tap(find.byIcon(Icons.dark_mode_outlined));
       await tester.pumpAndSettle();
       expect(find.text('Offline Dataset'), findsOneWidget);
+
+      // Navigate back to Home and test Add Original Ingredient form
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Missing Original Ingredient'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add Original Ingredient'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Ingredient name'),
+        'Brown Sugar',
+      );
+      await tester.tap(find.text('1 cup'));
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.text('Save Missing Ingredient'),
+        find.byType(ListView).last,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Missing Ingredient'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Missing Ingredients'), findsOneWidget);
+      expect(find.text('Brown Sugar'), findsOneWidget);
+      expect(find.text('1 cup'), findsOneWidget);
     },
   );
 }

@@ -69,6 +69,13 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
       appBar: AppBar(
         title: const Text(AppStrings.mySubstitutionsTitle),
         actions: [
+          IconButton(
+            tooltip: 'Add Original Ingredient',
+            icon: const Icon(Icons.playlist_add_rounded),
+            onPressed: () => Navigator.of(
+              context,
+            ).pushNamed(AppRoutes.addOriginalIngredient),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: IconButton(

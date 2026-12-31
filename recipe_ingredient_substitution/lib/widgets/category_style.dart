@@ -27,6 +27,26 @@ class CategoryStyle {
         icon: Icons.opacity,
         color: AppColors.oilTint,
       ),
+      'sweeteners' => const CategoryStyle(
+        icon: Icons.hive_outlined,
+        color: AppColors.saffron,
+      ),
+      'spices & herbs' || 'spices' || 'herbs' => const CategoryStyle(
+        icon: Icons.eco_outlined,
+        color: AppColors.herbGreen,
+      ),
+      'vegetables' || 'produce' => const CategoryStyle(
+        icon: Icons.grass_outlined,
+        color: Color(0xFF4B8B3B),
+      ),
+      'protein' => const CategoryStyle(
+        icon: Icons.set_meal_outlined,
+        color: AppColors.terracotta,
+      ),
+      'sauces & condiments' || 'condiments' => const CategoryStyle(
+        icon: Icons.liquor_outlined,
+        color: Color(0xFF9C523B),
+      ),
       _ => const CategoryStyle(
         icon: Icons.restaurant_outlined,
         color: AppColors.herbGreen,

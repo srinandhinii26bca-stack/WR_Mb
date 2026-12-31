@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recipe_ingredient_substitution/models/dietary_tag.dart';
 import 'package:recipe_ingredient_substitution/models/ingredient.dart';
+import 'package:recipe_ingredient_substitution/models/original_ingredient_entry.dart';
 
 void main() {
   test('Ingredient.fromJson parses substitutions and dietary tags', () {
@@ -32,5 +33,32 @@ void main() {
       containsAll([DietaryTag.vegan, DietaryTag.dairyFree]),
     );
     expect(ingredient.substitutions.first.dietaryTags, hasLength(2));
+  });
+
+  test('OriginalIngredientEntry handles optional quantity cleanly', () {
+    final withQty = OriginalIngredientEntry(
+      id: 'orig_1',
+      name: 'Buttermilk',
+      category: 'Dairy',
+      quantity: '1 cup',
+      addedAt: DateTime(2026, 12, 31),
+    );
+    final roundTrippedWithQty = OriginalIngredientEntry.fromJson(
+      withQty.toJson(),
+    );
+    expect(roundTrippedWithQty.hasQuantity, isTrue);
+    expect(roundTrippedWithQty.quantity, '1 cup');
+
+    final withoutQty = OriginalIngredientEntry(
+      id: 'orig_2',
+      name: 'Paprika',
+      category: 'Spices & Herbs',
+      addedAt: DateTime(2026, 12, 31),
+    );
+    final roundTrippedWithoutQty = OriginalIngredientEntry.fromJson(
+      withoutQty.toJson(),
+    );
+    expect(roundTrippedWithoutQty.hasQuantity, isFalse);
+    expect(roundTrippedWithoutQty.displayQuantity, 'As needed');
   });
 }

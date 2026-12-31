@@ -135,6 +135,23 @@ class SubstitutionProvider extends ChangeNotifier {
     return null;
   }
 
+  /// Finds the best matching ingredient for a free-text name (case-insensitive).
+  Ingredient? findMatchingIngredient(String rawName) {
+    final normalized = rawName.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+
+    for (final ingredient in _ingredients) {
+      if (ingredient.name.toLowerCase() == normalized) return ingredient;
+    }
+    for (final ingredient in _ingredients) {
+      final name = ingredient.name.toLowerCase();
+      if (name.contains(normalized) || normalized.contains(name)) {
+        return ingredient;
+      }
+    }
+    return null;
+  }
+
   /// Resolves a list of composite favorite keys (`ingredientId::subId`) into
   /// display-ready [SavedSubstitutionItem]s.
   List<SavedSubstitutionItem> resolveSubstitutionsByKeys(Set<String> keys) {

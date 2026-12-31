@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ingredient.dart';
+import '../screens/add/add_original_ingredient_screen.dart';
 import '../screens/add/add_substitution_screen.dart';
 import '../screens/detail/ingredient_detail_screen.dart';
 
@@ -8,6 +9,7 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String ingredientDetail = '/ingredient-detail';
   static const String addSubstitution = '/add-substitution';
+  static const String addOriginalIngredient = '/add-original-ingredient';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -28,6 +30,11 @@ abstract final class AppRoutes {
       case addSubstitution:
         return _buildSmoothRoute<bool>(
           page: const AddSubstitutionScreen(),
+          settings: settings,
+        );
+      case addOriginalIngredient:
+        return _buildSmoothRoute<dynamic>(
+          page: const AddOriginalIngredientScreen(),
           settings: settings,
         );
       default:

@@ -12,6 +12,7 @@ abstract final class AppConstants {
   static const String keyFavoriteSubstitutionKeys =
       'favorite_substitution_keys';
   static const String keyCustomSubstitutions = 'custom_substitutions';
+  static const String keyOriginalIngredients = 'original_ingredients';
   static const String keySubstitutionHistory = 'substitution_history';
 
   // Limits

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
 import '../models/dietary_tag.dart';
+import '../models/original_ingredient_entry.dart';
 import '../models/saved_substitution_item.dart';
 import '../models/substitution_history_entry.dart';
 
@@ -78,6 +79,20 @@ class LocalStorageService {
   Future<void> saveCustomSubstitutions(List<SavedSubstitutionItem> items) {
     final encoded = items.map((item) => jsonEncode(item.toJson())).toList();
     return _prefs.setStringList(AppConstants.keyCustomSubstitutions, encoded);
+  }
+
+  List<OriginalIngredientEntry> loadOriginalIngredients() {
+    final rawList =
+        _prefs.getStringList(AppConstants.keyOriginalIngredients) ?? const [];
+    return rawList
+        .map((item) => jsonDecode(item) as Map<String, dynamic>)
+        .map(OriginalIngredientEntry.fromJson)
+        .toList();
+  }
+
+  Future<void> saveOriginalIngredients(List<OriginalIngredientEntry> items) {
+    final encoded = items.map((item) => jsonEncode(item.toJson())).toList();
+    return _prefs.setStringList(AppConstants.keyOriginalIngredients, encoded);
   }
 
   List<SubstitutionHistoryEntry> loadHistory() {

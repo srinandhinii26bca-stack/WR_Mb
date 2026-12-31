@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/constants/app_constants.dart';
 import '../models/dietary_tag.dart';
+import '../models/original_ingredient_entry.dart';
 import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
 import '../models/substitution_history_entry.dart';
@@ -13,6 +14,7 @@ class SavedProvider extends ChangeNotifier {
     : _favoriteIds = _storage.loadFavoriteIds(),
       _favoriteSubstitutionKeys = _storage.loadFavoriteSubstitutionKeys(),
       _customSubstitutions = _storage.loadCustomSubstitutions(),
+      _originalIngredients = _storage.loadOriginalIngredients(),
       _history = _storage.loadHistory();
 
   final LocalStorageService _storage;
@@ -20,6 +22,7 @@ class SavedProvider extends ChangeNotifier {
   Set<String> _favoriteIds;
   Set<String> _favoriteSubstitutionKeys;
   List<SavedSubstitutionItem> _customSubstitutions;
+  List<OriginalIngredientEntry> _originalIngredients;
   List<SubstitutionHistoryEntry> _history;
 
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
@@ -27,6 +30,8 @@ class SavedProvider extends ChangeNotifier {
       Set.unmodifiable(_favoriteSubstitutionKeys);
   List<SavedSubstitutionItem> get customSubstitutions =>
       List.unmodifiable(_customSubstitutions);
+  List<OriginalIngredientEntry> get originalIngredients =>
+      List.unmodifiable(_originalIngredients);
   List<SubstitutionHistoryEntry> get history => List.unmodifiable(_history);
 
   /// Total unique count of saved substitutions (favorited + user-added custom swaps).
@@ -131,6 +136,37 @@ class SavedProvider extends ChangeNotifier {
     }
     notifyListeners();
     await _storage.saveCustomSubstitutions(_customSubstitutions);
+  }
+
+  Future<OriginalIngredientEntry> addOriginalIngredient({
+    required String name,
+    required String category,
+    String? quantity,
+  }) async {
+    final trimmedName = name.trim();
+    final trimmedQuantity = quantity?.trim();
+    final entry = OriginalIngredientEntry(
+      id: 'orig_${_uuid.v4()}',
+      name: trimmedName,
+      category: category.trim(),
+      quantity: (trimmedQuantity != null && trimmedQuantity.isNotEmpty)
+          ? trimmedQuantity
+          : null,
+      addedAt: DateTime.now(),
+    );
+
+    _originalIngredients = [entry, ..._originalIngredients];
+    notifyListeners();
+    await _storage.saveOriginalIngredients(_originalIngredients);
+    return entry;
+  }
+
+  Future<void> removeOriginalIngredient(String id) async {
+    _originalIngredients = _originalIngredients
+        .where((item) => item.id != id)
+        .toList();
+    notifyListeners();
+    await _storage.saveOriginalIngredients(_originalIngredients);
   }
 
   Future<void> recordView({

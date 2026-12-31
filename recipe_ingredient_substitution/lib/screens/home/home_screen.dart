@@ -36,6 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.addSubstitution);
   }
 
+  void _openAddOriginalIngredient() {
+    Navigator.of(context).pushNamed(AppRoutes.addOriginalIngredient);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -103,6 +107,93 @@ class _HomeScreenState extends State<HomeScreen> {
                     customCount: customCount,
                     onAddTap: _openAddSubstitution,
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: 'Add Missing Original Ingredient',
+                    icon: Icons.kitchen_outlined,
+                    variant: AppButtonVariant.outlined,
+                    isFullWidth: true,
+                    onPressed: _openAddOriginalIngredient,
+                  ),
+                  if (savedProvider.originalIngredients.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    SectionHeader(
+                      title: 'Missing Ingredients',
+                      count: savedProvider.originalIngredients.length,
+                      actionLabel: 'Add more',
+                      onAction: _openAddOriginalIngredient,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    for (final entry in savedProvider.originalIngredients.take(
+                      3,
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: CategoryStyle.forCategory(entry.category)
+                                    .color
+                                    .withValues(
+                                      alpha:
+                                          theme.brightness == Brightness.dark
+                                          ? 0.22
+                                          : 0.12,
+                                    ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.md,
+                                ),
+                              ),
+                              child: Icon(
+                                CategoryStyle.forCategory(entry.category).icon,
+                                color: CategoryStyle.forCategory(
+                                  entry.category,
+                                ).color,
+                                size: 20,
+                              ),
+                            ),
+                            title: Text(
+                              entry.name,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Wrap(
+                                spacing: AppSpacing.xs - 2,
+                                runSpacing: AppSpacing.xxs,
+                                children: [
+                                  CategoryLabel.forCategory(entry.category),
+                                  if (entry.hasQuantity)
+                                    CategoryLabel(label: entry.quantity!),
+                                ],
+                              ),
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Remove ingredient',
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () => savedProvider
+                                  .removeOriginalIngredient(entry.id),
+                            ),
+                            onTap: () {
+                              final matched = substitutionProvider
+                                  .findMatchingIngredient(entry.name);
+                              if (matched != null) {
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.ingredientDetail,
+                                  arguments: matched,
+                                );
+                              } else {
+                                _submitSearch(entry.name);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
                   const SizedBox(height: AppSpacing.xl),
                   SectionHeader(
                     title: 'Recently Added',
