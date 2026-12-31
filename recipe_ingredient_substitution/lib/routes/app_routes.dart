@@ -7,6 +7,7 @@ import '../screens/cards/save_substitution_card_screen.dart';
 import '../screens/cards/substitution_card_detail_screen.dart';
 import '../screens/detail/ingredient_detail_screen.dart';
 import '../screens/notes/add_cooking_note_screen.dart';
+import '../screens/settings/backup_restore_screen.dart';
 import '../models/substitution_card_record.dart';
 
 abstract final class AppRoutes {
@@ -17,6 +18,7 @@ abstract final class AppRoutes {
   static const String addCookingNote = '/add-cooking-note';
   static const String saveSubstitutionCard = '/save-substitution-card';
   static const String substitutionCardDetail = '/substitution-card-detail';
+  static const String backupRestore = '/backup-restore';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -75,6 +77,11 @@ abstract final class AppRoutes {
           page: const Scaffold(
             body: Center(child: Text('Substitution card not found.')),
           ),
+          settings: settings,
+        );
+      case backupRestore:
+        return _buildSmoothRoute<void>(
+          page: const BackupRestoreScreen(),
           settings: settings,
         );
       default:

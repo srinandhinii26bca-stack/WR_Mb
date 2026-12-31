@@ -8,6 +8,7 @@ import '../../models/dietary_tag.dart';
 import '../../providers/app_settings_provider.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
+import '../../routes/app_routes.dart';
 import '../../widgets/widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -100,6 +101,33 @@ class SettingsScreen extends StatelessWidget {
                     '${substitutionProvider.ingredients.length} guides  •  ${savedProvider.substitutionCards.length} saved cards offline',
                     style: theme.textTheme.bodySmall,
                   ),
+                ),
+                const Divider(indent: 72),
+                ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
+                    ),
+                    child: Icon(
+                      Icons.backup_outlined,
+                      color: colorScheme.onPrimaryContainer,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    'Backup & Export',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  subtitle: Text(
+                    'Export JSON or CSV, and restore saved records',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.backupRestore),
                 ),
                 const Divider(indent: 72),
                 ListTile(

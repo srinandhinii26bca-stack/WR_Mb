@@ -11,6 +11,7 @@ import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
 import '../models/substitution_card_record.dart';
 import '../models/substitution_history_entry.dart';
+import '../services/backup_service.dart';
 import '../services/database_helper.dart';
 import '../services/local_storage_service.dart';
 
@@ -716,5 +717,110 @@ class SavedProvider extends ChangeNotifier {
     _history = const [];
     notifyListeners();
     await _storage.saveHistory(const []);
+  }
+
+  /// Restores user data from a validated [BackupPayload].
+  /// When [replaceExisting] is `true`, existing saved records are cleared first.
+  Future<void> restoreFromBackup(
+    BackupPayload payload, {
+    bool replaceExisting = false,
+  }) async {
+    final db = _database;
+
+    if (replaceExisting) {
+      if (db != null) {
+        final rawDb = await db.database;
+        await rawDb.transaction((txn) async {
+          await txn.delete('substitute_ingredients');
+          await txn.delete('cooking_notes');
+          await txn.delete('original_ingredients');
+          await txn.delete('substitution_cards');
+          await txn.delete('custom_substitutions');
+          await txn.delete('favorite_items');
+        });
+      }
+      _substitutionCards = [];
+      _originalIngredients = [];
+      _cookingNotes = [];
+      _customSubstitutions = [];
+      _favoriteIds = {};
+      _favoriteSubstitutionKeys = {};
+    }
+
+    if (db != null) {
+      for (final card in payload.substitutionCards) {
+        await db.upsertSubstitutionCard(card);
+      }
+      for (final entry in payload.originalIngredients) {
+        await db.insertOriginalIngredient(entry);
+      }
+      for (final note in payload.cookingNotes) {
+        await db.upsertCookingNote(note);
+      }
+      for (final item in payload.customSubstitutions) {
+        await db.upsertCustomSubstitution(
+          item,
+          isFavorite: payload.favoriteSubstitutionKeys.contains(
+            item.compositeKey,
+          ),
+        );
+      }
+      for (final id in payload.favoriteIngredientIds) {
+        await db.setFavoriteItem(
+          itemKey: id,
+          itemType: 'ingredient',
+          isFavorite: true,
+        );
+      }
+      for (final key in payload.favoriteSubstitutionKeys) {
+        await db.setFavoriteItem(
+          itemKey: key,
+          itemType: 'substitution',
+          isFavorite: true,
+        );
+      }
+      await loadFromDatabase();
+      return;
+    }
+
+    // SharedPreferences fallback (e.g., widget tests without SQLite injected)
+    final cardsById = <String, SubstitutionCardRecord>{
+      for (final c in _substitutionCards) c.id: c,
+      for (final c in payload.substitutionCards) c.id: c,
+    };
+    final originalsById = <String, OriginalIngredientEntry>{
+      for (final o in _originalIngredients) o.id: o,
+      for (final o in payload.originalIngredients) o.id: o,
+    };
+    final notesById = <String, CookingNote>{
+      for (final n in _cookingNotes) n.id: n,
+      for (final n in payload.cookingNotes) n.id: n,
+    };
+    final customByKey = <String, SavedSubstitutionItem>{
+      for (final s in _customSubstitutions) s.compositeKey: s,
+      for (final s in payload.customSubstitutions) s.compositeKey: s,
+    };
+
+    _substitutionCards = cardsById.values.toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    _originalIngredients = originalsById.values.toList()
+      ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    _cookingNotes = notesById.values.toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    _customSubstitutions = customByKey.values.toList()
+      ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+    _favoriteIds = {..._favoriteIds, ...payload.favoriteIngredientIds};
+    _favoriteSubstitutionKeys = {
+      ..._favoriteSubstitutionKeys,
+      ...payload.favoriteSubstitutionKeys,
+    };
+    notifyListeners();
+
+    await _storage.saveSubstitutionCards(_substitutionCards);
+    await _storage.saveOriginalIngredients(_originalIngredients);
+    await _storage.saveCookingNotes(_cookingNotes);
+    await _storage.saveCustomSubstitutions(_customSubstitutions);
+    await _storage.saveFavoriteIds(_favoriteIds);
+    await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
   }
 }
