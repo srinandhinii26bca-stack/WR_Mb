@@ -1,3 +1,5 @@
+import '../core/constants/app_categories.dart';
+
 /// SQLite schema definitions, table/column constants, and seed categories.
 abstract final class DatabaseSchema {
   static const String databaseName = 'recipe_substitution.db';
@@ -13,18 +15,7 @@ abstract final class DatabaseSchema {
   static const String tableFavoriteItems = 'favorite_items';
 
   // Default culinary categories seeded on first launch
-  static const List<String> seedCategories = [
-    'Dairy',
-    'Baking',
-    'Grains & Flour',
-    'Fats & Oils',
-    'Sweeteners',
-    'Spices & Herbs',
-    'Protein',
-    'Vegetables',
-    'Sauces & Condiments',
-    'Other',
-  ];
+  static const List<String> seedCategories = AppCategories.all;
 
   static const List<String> createTableStatements = [
     '''

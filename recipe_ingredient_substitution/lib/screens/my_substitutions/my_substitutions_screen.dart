@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_categories.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/dietary_tag.dart';
@@ -50,8 +51,13 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
     }
 
     final query = substitutionProvider.searchQuery.trim().toLowerCase();
+    final selectedCategory = substitutionProvider.selectedCategory;
     final filteredIngredients = substitutionProvider.filteredIngredients;
     final customItems = savedProvider.customSubstitutions.where((item) {
+      if (selectedCategory != null &&
+          AppCategories.normalize(item.category) != selectedCategory) {
+        return false;
+      }
       final matchesQuery =
           query.isEmpty ||
           item.ingredientName.toLowerCase().contains(query) ||
@@ -66,23 +72,28 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
     final savedCards = savedProvider.searchSubstitutionCards(
       query,
       dietaryFilters: substitutionProvider.activeFilters,
+      categoryFilter: selectedCategory,
     );
     final isBySubstitute = _searchMode == IngredientSearchMode.bySubstitute;
     final reverseCardMatches = isBySubstitute
         ? savedProvider.searchCardsBySubstitute(
             query,
             dietaryFilters: substitutionProvider.activeFilters,
+            categoryFilter: selectedCategory,
           )
         : const [];
     final reverseGuideMatches = isBySubstitute
         ? substitutionProvider.searchGuidesBySubstitute(
             query,
             dietaryFilters: substitutionProvider.activeFilters,
+            categoryFilter: selectedCategory,
           )
         : const [];
 
     final hasFilters =
-        query.isNotEmpty || substitutionProvider.activeFilters.isNotEmpty;
+        query.isNotEmpty ||
+        selectedCategory != null ||
+        substitutionProvider.activeFilters.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -194,6 +205,11 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
               ),
             ),
           ),
+          CategoryFilterBar(
+            selectedCategory: selectedCategory,
+            onCategorySelected: substitutionProvider.setCategory,
+          ),
+          const SizedBox(height: AppSpacing.xs),
           SizedBox(
             height: 44,
             child: ListView.separated(

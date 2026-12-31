@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_categories.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
@@ -18,18 +19,7 @@ class AddOriginalIngredientScreen extends StatefulWidget {
 
 class _AddOriginalIngredientScreenState
     extends State<AddOriginalIngredientScreen> {
-  static const List<String> _categories = [
-    'Dairy',
-    'Baking',
-    'Grains & Flour',
-    'Fats & Oils',
-    'Sweeteners',
-    'Spices & Herbs',
-    'Protein',
-    'Vegetables',
-    'Sauces & Condiments',
-    'Other',
-  ];
+  static const List<String> _categories = AppCategories.all;
 
   static const List<String> _quickQuantities = [
     '1 cup',

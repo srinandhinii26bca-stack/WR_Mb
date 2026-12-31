@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_categories.dart';
 import '../core/theme/app_colors.dart';
 import '../models/dietary_tag.dart';
 
@@ -10,46 +11,38 @@ class CategoryStyle {
   final Color color;
 
   static CategoryStyle forCategory(String category) {
-    return switch (category.toLowerCase()) {
-      'dairy' => const CategoryStyle(
+    return switch (AppCategories.normalize(category)) {
+      AppCategories.dairyProducts => const CategoryStyle(
         icon: Icons.water_drop_outlined,
         color: AppColors.dairyTint,
       ),
-      'baking' => const CategoryStyle(
-        icon: Icons.bakery_dining_outlined,
-        color: AppColors.bakingTint,
-      ),
-      'grains & flour' || 'grains' || 'flour' => const CategoryStyle(
-        icon: Icons.grain,
-        color: AppColors.grainTint,
-      ),
-      'fats & oils' || 'oils' || 'fats' => const CategoryStyle(
+      AppCategories.oilsAndFats => const CategoryStyle(
         icon: Icons.opacity,
         color: AppColors.oilTint,
       ),
-      'sweeteners' => const CategoryStyle(
+      AppCategories.bakingIngredients => const CategoryStyle(
+        icon: Icons.bakery_dining_outlined,
+        color: AppColors.bakingTint,
+      ),
+      AppCategories.sweeteners => const CategoryStyle(
         icon: Icons.hive_outlined,
         color: AppColors.saffron,
       ),
-      'spices & herbs' || 'spices' || 'herbs' => const CategoryStyle(
+      AppCategories.spicesAndSeasonings => const CategoryStyle(
         icon: Icons.eco_outlined,
         color: AppColors.herbGreen,
       ),
-      'vegetables' || 'produce' => const CategoryStyle(
+      AppCategories.vegetablesAndFruits => const CategoryStyle(
         icon: Icons.grass_outlined,
         color: Color(0xFF4B8B3B),
       ),
-      'protein' => const CategoryStyle(
-        icon: Icons.set_meal_outlined,
-        color: AppColors.terracotta,
-      ),
-      'sauces & condiments' || 'condiments' => const CategoryStyle(
-        icon: Icons.liquor_outlined,
-        color: Color(0xFF9C523B),
+      AppCategories.grainsAndFlours => const CategoryStyle(
+        icon: Icons.grain,
+        color: AppColors.grainTint,
       ),
       _ => const CategoryStyle(
         icon: Icons.restaurant_outlined,
-        color: AppColors.herbGreen,
+        color: Color(0xFF7B6B5A),
       ),
     };
   }

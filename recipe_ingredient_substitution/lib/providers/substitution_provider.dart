@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/constants/app_categories.dart';
 import '../models/dietary_tag.dart';
 import '../models/ingredient.dart';
 import '../models/reverse_substitute_match.dart';
@@ -16,12 +17,14 @@ class SubstitutionProvider extends ChangeNotifier {
   List<SavedSubstitutionItem> _customItems = const [];
   List<Ingredient> _ingredients = const [];
   String _searchQuery = '';
+  String? _selectedCategory;
   final Set<DietaryTag> _activeFilters = {};
   bool _isLoading = false;
   String? _errorMessage;
 
   List<Ingredient> get ingredients => _ingredients;
   String get searchQuery => _searchQuery;
+  String? get selectedCategory => _selectedCategory;
   Set<DietaryTag> get activeFilters => Set.unmodifiable(_activeFilters);
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -34,7 +37,14 @@ class SubstitutionProvider extends ChangeNotifier {
 
   List<Ingredient> get filteredIngredients {
     final query = _searchQuery.trim().toLowerCase();
+    final normalizedCategory = _selectedCategory != null
+        ? AppCategories.normalize(_selectedCategory!)
+        : null;
     return _ingredients.where((ingredient) {
+      if (normalizedCategory != null &&
+          AppCategories.normalize(ingredient.category) != normalizedCategory) {
+        return false;
+      }
       final matchesQuery =
           query.isEmpty ||
           ingredient.name.toLowerCase().contains(query) ||
@@ -116,6 +126,13 @@ class SubstitutionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setCategory(String? category) {
+    _selectedCategory = category != null
+        ? AppCategories.normalize(category)
+        : null;
+    notifyListeners();
+  }
+
   void toggleFilter(DietaryTag tag) {
     if (!_activeFilters.remove(tag)) {
       _activeFilters.add(tag);
@@ -125,6 +142,7 @@ class SubstitutionProvider extends ChangeNotifier {
 
   void clearFilters() {
     _searchQuery = '';
+    _selectedCategory = null;
     _activeFilters.clear();
     notifyListeners();
   }
@@ -186,11 +204,19 @@ class SubstitutionProvider extends ChangeNotifier {
   List<ReverseGuideMatch> searchGuidesBySubstitute(
     String rawQuery, {
     Set<DietaryTag> dietaryFilters = const {},
+    String? categoryFilter,
   }) {
     final query = rawQuery.trim().toLowerCase();
+    final normalizedCategory = categoryFilter != null
+        ? AppCategories.normalize(categoryFilter)
+        : null;
     final matches = <ReverseGuideMatch>[];
 
     for (final ingredient in _ingredients) {
+      if (normalizedCategory != null &&
+          AppCategories.normalize(ingredient.category) != normalizedCategory) {
+        continue;
+      }
       for (final sub in ingredient.substitutions) {
         if (dietaryFilters.isNotEmpty &&
             !dietaryFilters.every(sub.dietaryTags.contains)) {

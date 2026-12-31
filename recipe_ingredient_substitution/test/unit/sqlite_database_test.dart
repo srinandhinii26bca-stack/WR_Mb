@@ -33,7 +33,19 @@ void main() {
       final helper = DatabaseHelper.forTesting(db);
 
       final categories = await helper.fetchCategories();
-      expect(categories, containsAll(['Dairy', 'Baking', 'Fats & Oils']));
+      expect(
+        categories,
+        containsAll([
+          'Dairy Products',
+          'Oils & Fats',
+          'Baking Ingredients',
+          'Sweeteners',
+          'Spices & Seasonings',
+          'Vegetables & Fruits',
+          'Grains & Flours',
+          'Other Ingredients',
+        ]),
+      );
 
       final card = SubstitutionCardRecord(
         id: 'card_sql_1',

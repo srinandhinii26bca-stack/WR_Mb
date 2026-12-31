@@ -2,7 +2,7 @@
   {
     "id": "buttermilk",
     "name": "Buttermilk",
-    "category": "Dairy",
+    "category": "Dairy Products",
     "defaultUnit": "1 cup",
     "description": "Adds acidity and tenderness to pancakes, cakes, biscuits, and marinades.",
     "substitutions": [
@@ -38,7 +38,7 @@
   {
     "id": "egg",
     "name": "Egg (for baking)",
-    "category": "Baking",
+    "category": "Baking Ingredients",
     "defaultUnit": "1 large egg",
     "description": "Provides binding, leavening, moisture, and structure in baked goods.",
     "substitutions": [
@@ -65,7 +65,7 @@
   {
     "id": "all_purpose_flour",
     "name": "All-Purpose Flour",
-    "category": "Grains & Flour",
+    "category": "Grains & Flours",
     "defaultUnit": "1 cup",
     "description": "Standard wheat flour used for baking, thickening, and coating.",
     "substitutions": [
@@ -92,7 +92,7 @@
   {
     "id": "butter",
     "name": "Unsalted Butter",
-    "category": "Fats & Oils",
+    "category": "Oils & Fats",
     "defaultUnit": "1 cup",
     "description": "Adds richness, flavor, tenderness, and flakiness to sweet and savory dishes.",
     "substitutions": [

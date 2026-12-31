@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/constants/app_categories.dart';
 import '../core/constants/app_constants.dart';
 import '../models/cooking_note.dart';
 import '../models/dietary_tag.dart';
@@ -542,10 +543,18 @@ class SavedProvider extends ChangeNotifier {
   List<SubstitutionCardRecord> searchSubstitutionCards(
     String rawQuery, {
     Set<DietaryTag> dietaryFilters = const {},
+    String? categoryFilter,
   }) {
     final query = rawQuery.trim().toLowerCase();
+    final normalizedCategory = categoryFilter != null
+        ? AppCategories.normalize(categoryFilter)
+        : null;
 
     final matches = _substitutionCards.where((card) {
+      if (normalizedCategory != null &&
+          AppCategories.normalize(card.category) != normalizedCategory) {
+        return false;
+      }
       if (dietaryFilters.isNotEmpty &&
           !dietaryFilters.every(card.dietaryTags.contains)) {
         return false;
@@ -582,11 +591,19 @@ class SavedProvider extends ChangeNotifier {
   List<ReverseCardMatch> searchCardsBySubstitute(
     String rawQuery, {
     Set<DietaryTag> dietaryFilters = const {},
+    String? categoryFilter,
   }) {
     final query = rawQuery.trim().toLowerCase();
+    final normalizedCategory = categoryFilter != null
+        ? AppCategories.normalize(categoryFilter)
+        : null;
     final matches = <ReverseCardMatch>[];
 
     for (final card in _substitutionCards) {
+      if (normalizedCategory != null &&
+          AppCategories.normalize(card.category) != normalizedCategory) {
+        continue;
+      }
       if (dietaryFilters.isNotEmpty &&
           !dietaryFilters.every(card.dietaryTags.contains)) {
         continue;

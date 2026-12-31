@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../core/constants/app_categories.dart';
 import '../models/cooking_note.dart';
 import '../models/dietary_tag.dart';
 import '../models/original_ingredient_entry.dart';
@@ -82,18 +83,18 @@ class DatabaseHelper {
   }
 
   Future<int> _ensureCategoryId(DatabaseExecutor txn, String name) async {
-    final trimmed = name.trim().isEmpty ? 'Other' : name.trim();
+    final normalized = AppCategories.normalize(name);
     final existing = await txn.query(
       DatabaseSchema.tableCategories,
       columns: ['id'],
       where: 'LOWER(name) = LOWER(?)',
-      whereArgs: [trimmed],
+      whereArgs: [normalized],
       limit: 1,
     );
     if (existing.isNotEmpty) {
       return existing.first['id'] as int;
     }
-    return txn.insert(DatabaseSchema.tableCategories, {'name': trimmed});
+    return txn.insert(DatabaseSchema.tableCategories, {'name': normalized});
   }
 
   // ---------------------------------------------------------------------------

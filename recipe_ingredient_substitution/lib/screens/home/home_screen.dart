@@ -25,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _liveQuery = '';
   IngredientSearchMode _searchMode = IngredientSearchMode.byOriginal;
+  String? _selectedCardCategory;
 
   @override
   void dispose() {
@@ -361,25 +362,65 @@ class _HomeScreenState extends State<HomeScreen> {
                       onAction: _openSaveSubstitutionCard,
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    for (final card in savedProvider.substitutionCards.take(2))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: StructuredSubstitutionCard(
-                          card: card,
-                          onTap: () => Navigator.of(context).pushNamed(
-                            AppRoutes.substitutionCardDetail,
-                            arguments: card,
-                          ),
-                          onToggleFavorite: () =>
-                              toggleCardFavouriteWithFeedback(context, card),
-                          onEdit: () => Navigator.of(context).pushNamed(
-                            AppRoutes.saveSubstitutionCard,
-                            arguments: card,
-                          ),
-                          onDelete: () =>
-                              confirmAndDeleteSubstitutionCard(context, card),
-                        ),
-                      ),
+                    CategoryFilterBar(
+                      selectedCategory: _selectedCardCategory,
+                      padding: EdgeInsets.zero,
+                      onCategorySelected: (category) =>
+                          setState(() => _selectedCardCategory = category),
+                    ),
+                    const SizedBox(height: AppSpacing.xs + 2),
+                    Builder(
+                      builder: (context) {
+                        final filteredCards = savedProvider
+                            .searchSubstitutionCards(
+                              '',
+                              categoryFilter: _selectedCardCategory,
+                            );
+                        if (filteredCards.isEmpty) {
+                          return _EmptyDashboardCard(
+                            icon: Icons.filter_list_off_rounded,
+                            iconColor: colorScheme.primary,
+                            title: 'No cards in $_selectedCardCategory',
+                            subtitle:
+                                'Choose another category or clear the filter to view all saved cards.',
+                            buttonLabel: 'Show All Categories',
+                            onTap: () =>
+                                setState(() => _selectedCardCategory = null),
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final card in filteredCards.take(3))
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: StructuredSubstitutionCard(
+                                  card: card,
+                                  onTap: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.substitutionCardDetail,
+                                    arguments: card,
+                                  ),
+                                  onToggleFavorite: () =>
+                                      toggleCardFavouriteWithFeedback(
+                                        context,
+                                        card,
+                                      ),
+                                  onEdit: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.saveSubstitutionCard,
+                                    arguments: card,
+                                  ),
+                                  onDelete: () =>
+                                      confirmAndDeleteSubstitutionCard(
+                                        context,
+                                        card,
+                                      ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                   if (savedProvider.originalIngredients.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),

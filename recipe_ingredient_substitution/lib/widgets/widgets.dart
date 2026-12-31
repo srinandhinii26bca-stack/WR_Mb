@@ -3,6 +3,7 @@ export 'app_button.dart';
 export 'app_logo.dart';
 export 'app_search_bar.dart';
 export 'app_text_field.dart';
+export 'category_filter_bar.dart';
 export 'category_label.dart';
 export 'category_style.dart';
 export 'compact_substitution_tile.dart';
