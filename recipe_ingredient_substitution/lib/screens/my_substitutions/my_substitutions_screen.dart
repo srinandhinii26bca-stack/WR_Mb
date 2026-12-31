@@ -7,10 +7,7 @@ import '../../models/dietary_tag.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
-import '../../widgets/compact_substitution_tile.dart';
-import '../../widgets/dietary_filter_chip.dart';
-import '../../widgets/empty_state_view.dart';
-import '../../widgets/ingredient_card.dart';
+import '../../widgets/widgets.dart';
 
 enum _MySubsTab { all, custom }
 
@@ -121,27 +118,10 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
               AppSpacing.md,
               AppSpacing.sm,
             ),
-            child: TextField(
+            child: AppSearchBar(
               controller: _searchController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: AppStrings.searchHint,
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                suffixIcon: substitutionProvider.searchQuery.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          substitutionProvider.updateSearchQuery('');
-                        },
-                      )
-                    : null,
-              ),
               onChanged: substitutionProvider.updateSearchQuery,
+              onClear: () => substitutionProvider.updateSearchQuery(''),
             ),
           ),
           SizedBox(

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../models/saved_substitution_item.dart';
+import 'category_label.dart';
 import 'category_style.dart';
+import 'favourite_icon_button.dart';
 
 /// Compact rounded card displaying a single ingredient → substitute pairing.
 class CompactSubstitutionTile extends StatelessWidget {
@@ -66,29 +68,18 @@ class CompactSubstitutionTile extends StatelessWidget {
                         ),
                         if (badgeText != null) ...[
                           const SizedBox(width: AppSpacing.xs),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: item.substitution.isCustom
-                                  ? AppColors.saffron.withValues(
-                                      alpha: isDark ? 0.28 : 0.18,
-                                    )
-                                  : colorScheme.primaryContainer,
-                              borderRadius: AppRadii.badgeRadius,
-                            ),
-                            child: Text(
-                              badgeText!,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: item.substitution.isCustom
-                                    ? (isDark
-                                          ? const Color(0xFFF6D28B)
-                                          : const Color(0xFF7D5308))
-                                    : colorScheme.onPrimaryContainer,
-                              ),
-                            ),
+                          CategoryLabel(
+                            label: badgeText!,
+                            color: item.substitution.isCustom
+                                ? (isDark
+                                      ? const Color(0xFFF6D28B)
+                                      : const Color(0xFF7D5308))
+                                : colorScheme.onPrimaryContainer,
+                            backgroundColor: item.substitution.isCustom
+                                ? AppColors.saffron.withValues(
+                                    alpha: isDark ? 0.28 : 0.18,
+                                  )
+                                : colorScheme.primaryContainer,
                           ),
                         ],
                       ],
@@ -113,20 +104,9 @@ class CompactSubstitutionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: isFavorite
-                    ? 'Remove from favorites'
-                    : 'Add to favorites',
+              FavouriteIconButton(
+                isFavourite: isFavorite,
                 onPressed: onToggleFavorite,
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFavorite
-                      ? colorScheme.secondary
-                      : colorScheme.onSurfaceVariant,
-                  size: 22,
-                ),
               ),
             ],
           ),

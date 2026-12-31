@@ -8,7 +8,7 @@ import '../../models/dietary_tag.dart';
 import '../../providers/app_settings_provider.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
-import '../../widgets/dietary_filter_chip.dart';
+import '../../widgets/widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -26,100 +26,52 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: AppSpacing.screenPadding,
         children: [
-          Card(
-            child: Padding(
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.palette_outlined,
-                        color: colorScheme.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text('Appearance', style: theme.textTheme.titleMedium),
-                    ],
+          InfoSectionCard(
+            title: 'Appearance',
+            subtitle: 'Choose how the app looks during cooking prep.',
+            icon: Icons.palette_outlined,
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.brightness_auto_outlined, size: 16),
+                    label: Text('System'),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Choose how the app looks during cooking prep.',
-                    style: theme.textTheme.bodySmall,
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.light_mode_outlined, size: 16),
+                    label: Text('Light'),
                   ),
-                  const SizedBox(height: AppSpacing.sm + 2),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_outlined, size: 16),
-                          label: Text('System'),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_outlined, size: 16),
-                          label: Text('Light'),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_outlined, size: 16),
-                          label: Text('Dark'),
-                        ),
-                      ],
-                      selected: {settings.themeMode},
-                      onSelectionChanged: (selection) =>
-                          settings.setThemeMode(selection.first),
-                    ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode_outlined, size: 16),
+                    label: Text('Dark'),
                   ),
                 ],
+                selected: {settings.themeMode},
+                onSelectionChanged: (selection) =>
+                    settings.setThemeMode(selection.first),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Card(
-            child: Padding(
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.eco_outlined,
-                        color: colorScheme.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        'Dietary Preferences',
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ],
+          InfoSectionCard(
+            title: 'Dietary Preferences',
+            subtitle: 'Saved locally for quick kitchen reference.',
+            icon: Icons.eco_outlined,
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final tag in DietaryTag.values)
+                  DietaryFilterChip(
+                    tag: tag,
+                    selected: settings.defaultDietaryTags.contains(tag),
+                    onSelected: (_) => settings.toggleDefaultDietaryTag(tag),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Saved locally for quick kitchen reference.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.sm + 2),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final tag in DietaryTag.values)
-                        DietaryFilterChip(
-                          tag: tag,
-                          selected: settings.defaultDietaryTags.contains(tag),
-                          onSelected: (_) =>
-                              settings.toggleDefaultDietaryTag(tag),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -191,19 +143,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Card(
             child: ListTile(
-              leading: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                ),
-                child: Icon(
-                  Icons.restaurant_menu_rounded,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
-              ),
+              leading: const AppLogo(size: 40),
               title: Text(
                 AppConstants.appName,
                 style: theme.textTheme.titleSmall,

@@ -2,14 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
-import '../../widgets/app_logo.dart';
-import '../../widgets/compact_substitution_tile.dart';
+import '../../widgets/widgets.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onOpenSearch});
@@ -61,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
             : ListView(
                 padding: AppSpacing.screenPadding,
                 children: [
-                  // 1. Application logo and name
                   Row(
                     children: [
                       const AppLogo(size: 48),
@@ -87,31 +84,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // 2. Search ingredient bar
-                  TextField(
+                  AppSearchBar(
                     controller: _searchController,
-                    textInputAction: TextInputAction.search,
                     onSubmitted: _submitSearch,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.searchHint,
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
+                    trailingAction: IconButton(
+                      tooltip: 'Search ingredients',
+                      icon: Icon(
+                        Icons.arrow_forward_rounded,
                         color: colorScheme.primary,
                       ),
-                      suffixIcon: IconButton(
-                        tooltip: 'Search ingredients',
-                        icon: Icon(
-                          Icons.arrow_forward_rounded,
-                          color: colorScheme.primary,
-                        ),
-                        onPressed: () => _submitSearch(_searchController.text),
-                      ),
+                      onPressed: () => _submitSearch(_searchController.text),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // 3. Total saved substitution count + 4. Add substitution button
                   _SavedSummaryBanner(
                     totalSaved: totalSaved,
                     favoritesCount: favoritesCount,
@@ -119,9 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onAddTap: _openAddSubstitution,
                   ),
                   const SizedBox(height: AppSpacing.xl),
-
-                  // 5. Recently added substitutions
-                  _SectionHeader(
+                  SectionHeader(
                     title: 'Recently Added',
                     count: savedProvider.customSubstitutions.length,
                     actionLabel: 'Add new',
@@ -168,9 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // 6. Favourite substitutions
-                  _SectionHeader(
+                  SectionHeader(
                     title: 'Favourite Substitutions',
                     count: favoritesCount,
                     actionLabel: 'Browse all',
@@ -296,78 +277,17 @@ class _SavedSummaryBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.herbGreenDeep,
-                  ),
-                  onPressed: onAddTap,
-                  icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('Add Substitution'),
-                ),
+              AppButton(
+                label: 'Add Substitution',
+                icon: Icons.add_rounded,
+                variant: AppButtonVariant.onDark,
+                isFullWidth: true,
+                onPressed: onAddTap,
               ),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.count,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String title;
-  final int count;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Row(
-      children: [
-        Expanded(
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleLarge,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: AppRadii.badgeRadius,
-                ),
-                child: Text(
-                  '$count',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        TextButton(onPressed: onAction, child: Text(actionLabel)),
-      ],
     );
   }
 }

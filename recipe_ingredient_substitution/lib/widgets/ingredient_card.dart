@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_spacing.dart';
 import '../models/ingredient.dart';
+import 'category_label.dart';
 import 'category_style.dart';
 
 class IngredientCard extends StatelessWidget {
@@ -67,7 +68,7 @@ class IngredientCard extends StatelessWidget {
                               left: AppSpacing.xxs,
                             ),
                             child: Icon(
-                              Icons.bookmark,
+                              Icons.bookmark_rounded,
                               size: 18,
                               color: colorScheme.secondary,
                             ),
@@ -83,39 +84,15 @@ class IngredientCard extends StatelessWidget {
                     Wrap(
                       spacing: AppSpacing.xs - 2,
                       runSpacing: AppSpacing.xxs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: AppSpacing.xxs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer,
-                            borderRadius: AppRadii.badgeRadius,
-                          ),
-                          child: Text(
-                            '$swapCount ${swapCount == 1 ? 'swap' : 'swaps'}',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onPrimaryContainer,
-                            ),
-                          ),
+                        CategoryLabel(
+                          label:
+                              '$swapCount ${swapCount == 1 ? 'swap' : 'swaps'}',
+                          color: colorScheme.onPrimaryContainer,
+                          backgroundColor: colorScheme.primaryContainer,
                         ),
                         for (final tag in topTags)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: AppSpacing.xxs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainerHighest,
-                              borderRadius: AppRadii.badgeRadius,
-                            ),
-                            child: Text(
-                              tag.label,
-                              style: theme.textTheme.labelSmall,
-                            ),
-                          ),
+                          CategoryLabel(label: tag.label),
                       ],
                     ),
                   ],

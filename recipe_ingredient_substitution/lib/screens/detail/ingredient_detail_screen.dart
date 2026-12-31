@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/ingredient.dart';
 import '../../providers/saved_provider.dart';
-import '../../widgets/category_style.dart';
-import '../../widgets/substitution_card.dart';
+import '../../widgets/widgets.dart';
 
 class IngredientDetailScreen extends StatelessWidget {
   const IngredientDetailScreen({super.key, required this.ingredient});
@@ -83,37 +82,12 @@ class IngredientDetailScreen extends StatelessWidget {
                               spacing: AppSpacing.xs,
                               runSpacing: AppSpacing.xxs,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.xs + 2,
-                                    vertical: AppSpacing.xxs,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: style.color.withValues(
-                                      alpha: isDark ? 0.22 : 0.12,
-                                    ),
-                                    borderRadius: AppRadii.badgeRadius,
-                                  ),
-                                  child: Text(
-                                    ingredient.category,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: style.color,
-                                    ),
-                                  ),
+                                CategoryLabel.forCategory(
+                                  ingredient.category,
+                                  showIcon: true,
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.xs + 2,
-                                    vertical: AppSpacing.xxs,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.surfaceContainerHighest,
-                                    borderRadius: AppRadii.badgeRadius,
-                                  ),
-                                  child: Text(
-                                    'Base: ${ingredient.defaultUnit}',
-                                    style: theme.textTheme.labelSmall,
-                                  ),
+                                CategoryLabel(
+                                  label: 'Base: ${ingredient.defaultUnit}',
                                 ),
                               ],
                             ),
@@ -137,32 +111,10 @@ class IngredientDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Text('Best Substitutions', style: theme.textTheme.titleLarge),
-              const SizedBox(width: AppSpacing.xs),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs + 2,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: AppRadii.badgeRadius,
-                ),
-                child: Text(
-                  '${ingredient.substitutions.length}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            'Tap any swap to save it to your recent lookups.',
-            style: theme.textTheme.bodySmall,
+          SectionHeader(
+            title: 'Best Substitutions',
+            subtitle: 'Tap any swap to save it to your recent lookups.',
+            count: ingredient.substitutions.length,
           ),
           const SizedBox(height: AppSpacing.sm + 2),
           for (final sub in ingredient.substitutions)

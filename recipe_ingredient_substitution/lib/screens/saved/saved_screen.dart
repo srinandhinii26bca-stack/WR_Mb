@@ -7,9 +7,7 @@ import '../../core/utils/ratio_formatter.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
-import '../../widgets/compact_substitution_tile.dart';
-import '../../widgets/empty_state_view.dart';
-import '../../widgets/ingredient_card.dart';
+import '../../widgets/widgets.dart';
 
 enum _SavedTab { favourites, history }
 

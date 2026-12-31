@@ -4,6 +4,8 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/utils/ratio_formatter.dart';
 import '../models/substitution.dart';
+import 'category_label.dart';
+import 'favourite_icon_button.dart';
 
 class SubstitutionCard extends StatelessWidget {
   const SubstitutionCard({
@@ -68,54 +70,22 @@ class SubstitutionCard extends StatelessWidget {
                           spacing: AppSpacing.xs - 2,
                           runSpacing: AppSpacing.xxs,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs + 2,
-                                vertical: AppSpacing.xxs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: badgeBg,
-                                borderRadius: AppRadii.badgeRadius,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isHigh
-                                        ? Icons.verified_rounded
-                                        : Icons.tips_and_updates_outlined,
-                                    size: 13,
-                                    color: badgeFg,
-                                  ),
-                                  const SizedBox(width: AppSpacing.xxs),
-                                  Text(
-                                    '${substitution.confidence} Match',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: badgeFg,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            CategoryLabel(
+                              label: '${substitution.confidence} Match',
+                              icon: isHigh
+                                  ? Icons.verified_rounded
+                                  : Icons.tips_and_updates_outlined,
+                              color: badgeFg,
+                              backgroundColor: badgeBg,
                             ),
                             if (substitution.isCustom)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xs + 2,
-                                  vertical: AppSpacing.xxs,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.saffron.withValues(
-                                    alpha: isDark ? 0.28 : 0.18,
-                                  ),
-                                  borderRadius: AppRadii.badgeRadius,
-                                ),
-                                child: Text(
-                                  'Custom',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: isDark
-                                        ? const Color(0xFFF6D28B)
-                                        : const Color(0xFF7D5308),
-                                  ),
+                              CategoryLabel(
+                                label: 'Custom',
+                                color: isDark
+                                    ? const Color(0xFFF6D28B)
+                                    : const Color(0xFF7D5308),
+                                backgroundColor: AppColors.saffron.withValues(
+                                  alpha: isDark ? 0.28 : 0.18,
                                 ),
                               ),
                           ],
@@ -124,19 +94,9 @@ class SubstitutionCard extends StatelessWidget {
                     ),
                   ),
                   if (onToggleFavorite != null)
-                    IconButton(
-                      tooltip: isFavorite
-                          ? 'Remove from favourites'
-                          : 'Add to favourites',
-                      onPressed: onToggleFavorite,
-                      icon: Icon(
-                        isFavorite
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: isFavorite
-                            ? colorScheme.secondary
-                            : colorScheme.onSurfaceVariant,
-                      ),
+                    FavouriteIconButton(
+                      isFavourite: isFavorite,
+                      onPressed: onToggleFavorite!,
                     ),
                 ],
               ),
@@ -222,20 +182,7 @@ class SubstitutionCard extends StatelessWidget {
                   runSpacing: AppSpacing.xs - 2,
                   children: [
                     for (final tag in substitution.dietaryTags)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerHighest,
-                          borderRadius: AppRadii.badgeRadius,
-                        ),
-                        child: Text(
-                          tag.label,
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ),
+                      CategoryLabel(label: tag.label),
                   ],
                 ),
               ],

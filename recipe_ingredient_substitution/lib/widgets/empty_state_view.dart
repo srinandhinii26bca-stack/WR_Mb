@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_spacing.dart';
+import 'app_button.dart';
 
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
@@ -52,7 +53,11 @@ class EmptyStateView extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
+              AppButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                variant: AppButtonVariant.tonal,
+              ),
             ],
           ],
         ),
