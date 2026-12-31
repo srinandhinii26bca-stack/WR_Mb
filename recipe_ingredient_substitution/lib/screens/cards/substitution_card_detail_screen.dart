@@ -37,6 +37,11 @@ class _SubstitutionCardDetailScreenState
   void initState() {
     super.initState();
     _syncBaseFromCard(widget.initialCard);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<SavedProvider>().recordCardUsage(widget.initialCard.id);
+      }
+    });
   }
 
   void _syncBaseFromCard(SubstitutionCardRecord card) {

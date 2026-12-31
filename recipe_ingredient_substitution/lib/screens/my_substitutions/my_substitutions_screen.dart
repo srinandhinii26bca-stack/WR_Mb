@@ -6,6 +6,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/dietary_tag.dart';
 import '../../models/reverse_substitute_match.dart';
+import '../../models/substitution_card_record.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
@@ -24,6 +25,8 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
   final TextEditingController _searchController = TextEditingController();
   _MySubsTab _activeTab = _MySubsTab.all;
   IngredientSearchMode _searchMode = IngredientSearchMode.byOriginal;
+  CardSortOption _sortOption = CardSortOption.recentlyAdded;
+  bool _favouritesOnly = false;
 
   @override
   void dispose() {
@@ -73,6 +76,8 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
       query,
       dietaryFilters: substitutionProvider.activeFilters,
       categoryFilter: selectedCategory,
+      favouritesOnly: _favouritesOnly,
+      sortBy: _sortOption,
     );
     final isBySubstitute = _searchMode == IngredientSearchMode.bySubstitute;
     final reverseCardMatches = isBySubstitute
@@ -93,6 +98,7 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
     final hasFilters =
         query.isNotEmpty ||
         selectedCategory != null ||
+        _favouritesOnly ||
         substitutionProvider.activeFilters.isNotEmpty;
 
     return Scaffold(
@@ -209,6 +215,66 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
             selectedCategory: selectedCategory,
             onCategorySelected: substitutionProvider.setCategory,
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              0,
+            ),
+            child: Row(
+              children: [
+                FilterChip(
+                  avatar: Icon(
+                    _favouritesOnly
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    size: 16,
+                    color: _favouritesOnly
+                        ? theme.colorScheme.secondary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                  label: const Text('Favourites'),
+                  selected: _favouritesOnly,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (selected) =>
+                      setState(() => _favouritesOnly = selected),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                PopupMenuButton<CardSortOption>(
+                  tooltip: 'Sort substitution cards',
+                  initialValue: _sortOption,
+                  onSelected: (option) => setState(() => _sortOption = option),
+                  itemBuilder: (_) => [
+                    for (final option in CardSortOption.values)
+                      PopupMenuItem(
+                        value: option,
+                        child: Row(
+                          children: [
+                            Icon(
+                              option == _sortOption
+                                  ? Icons.check_rounded
+                                  : Icons.sort_rounded,
+                              size: 18,
+                              color: option == _sortOption
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(option.label),
+                          ],
+                        ),
+                      ),
+                  ],
+                  child: Chip(
+                    avatar: const Icon(Icons.sort_rounded, size: 16),
+                    label: Text(_sortOption.label),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: AppSpacing.xs),
           SizedBox(
             height: 44,
@@ -245,6 +311,7 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                     onPressed: () {
                       _searchController.clear();
                       substitutionProvider.clearFilters();
+                      setState(() => _favouritesOnly = false);
                     },
                     icon: const Icon(Icons.refresh_rounded, size: 16),
                     label: const Text('Reset filters'),

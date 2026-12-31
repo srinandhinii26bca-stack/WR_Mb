@@ -68,7 +68,7 @@ void main() {
         '3/4 cup plain yogurt + 1/4 cup water',
         2.0,
       ),
-      '1 1/2 cup plain yogurt + 1/2 cup water',
+      '1 1/2 cups plain yogurt + 1/2 cup water',
     );
     expect(
       QuantityConverter.scaleQuantityText('1 tbsp lemon juice', 3.0),

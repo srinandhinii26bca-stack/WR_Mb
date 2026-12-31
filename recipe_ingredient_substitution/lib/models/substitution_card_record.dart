@@ -1,5 +1,16 @@
 import 'dietary_tag.dart';
 
+/// Sort options for displaying saved substitution cards.
+enum CardSortOption {
+  recentlyAdded('Recently Added'),
+  alphabetical('Alphabetical (A–Z)'),
+  favoritesFirst('Favourites First'),
+  mostUsed('Most Used');
+
+  const CardSortOption(this.label);
+  final String label;
+}
+
 /// A single substitute option inside a [SubstitutionCardRecord].
 class SubstituteOption {
   const SubstituteOption({required this.name, this.quantity});
@@ -28,7 +39,7 @@ class SubstituteOption {
 }
 
 /// Structured substitution card combining an original ingredient, one or more
-/// substitute ingredients, and personal cooking notes.
+/// substitute ingredients, personal cooking notes, and usage metadata.
 class SubstitutionCardRecord {
   const SubstitutionCardRecord({
     required this.id,
@@ -44,6 +55,7 @@ class SubstitutionCardRecord {
     this.rating,
     this.dietaryTags = const [],
     this.isFavorite = false,
+    this.usageCount = 0,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -61,6 +73,7 @@ class SubstitutionCardRecord {
   final int? rating;
   final List<DietaryTag> dietaryTags;
   final bool isFavorite;
+  final int usageCount;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -77,6 +90,7 @@ class SubstitutionCardRecord {
 
   SubstitutionCardRecord copyWith({
     bool? isFavorite,
+    int? usageCount,
     DateTime? updatedAt,
   }) {
     return SubstitutionCardRecord(
@@ -93,6 +107,7 @@ class SubstitutionCardRecord {
       rating: rating,
       dietaryTags: dietaryTags,
       isFavorite: isFavorite ?? this.isFavorite,
+      usageCount: usageCount ?? this.usageCount,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -113,7 +128,7 @@ class SubstitutionCardRecord {
     return SubstitutionCardRecord(
       id: json['id'] as String? ?? '',
       originalName: json['originalName'] as String? ?? '',
-      category: json['category'] as String? ?? 'Other',
+      category: json['category'] as String? ?? 'Other Ingredients',
       originalQuantity: (rawQty != null && rawQty.trim().isNotEmpty)
           ? rawQty.trim()
           : null,
@@ -126,6 +141,7 @@ class SubstitutionCardRecord {
       rating: json['rating'] as int?,
       dietaryTags: rawTags,
       isFavorite: json['isFavorite'] as bool? ?? false,
+      usageCount: json['usageCount'] as int? ?? 0,
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
@@ -149,6 +165,7 @@ class SubstitutionCardRecord {
     if (rating != null) 'rating': rating,
     'dietaryTags': dietaryTags.map((t) => t.name).toList(),
     'isFavorite': isFavorite,
+    'usageCount': usageCount,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
   };

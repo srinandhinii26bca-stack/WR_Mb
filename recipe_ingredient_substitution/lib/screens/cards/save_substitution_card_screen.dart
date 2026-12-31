@@ -256,6 +256,7 @@ class _SaveSubstitutionCardScreenState
       rating: _rating,
       dietaryTags: _selectedTags.toList(),
       isFavorite: _isFavorite,
+      usageCount: widget.existingCard?.usageCount,
     );
 
     if (!mounted) return;

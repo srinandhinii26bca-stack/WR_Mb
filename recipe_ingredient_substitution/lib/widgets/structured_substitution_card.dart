@@ -98,6 +98,13 @@ class StructuredSubstitutionCard extends StatelessWidget {
                                 alpha: isDark ? 0.28 : 0.18,
                               ),
                             ),
+                          if (card.usageCount > 0)
+                            CategoryLabel(
+                              label: 'Used ${card.usageCount}×',
+                              icon: Icons.trending_up_rounded,
+                              color: colorScheme.onSecondaryContainer,
+                              backgroundColor: colorScheme.secondaryContainer,
+                            ),
                         ],
                       ),
                     ],

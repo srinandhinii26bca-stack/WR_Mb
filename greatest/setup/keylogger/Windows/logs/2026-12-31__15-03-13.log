@@ -2,3 +2,18 @@
 [LSHIFT]Allow_users_to_save_multiple_alternatives_for_a_single_original_ingredient._[BACKSPACE][BACKSPACE]_._[LSHIFT]Displat[BACKSPACE]y_thr[BACKSPACE]e_recommened_replacement_quantity_for_each_alternatib[BACKSPACE]ve_and_support_common_kitchen_units_such_as_teaspoons_,_tablespoons,_grams_and_cupsgit_add_.
 gi_[BACKSPACE]t_commit_-m_[RSHIFT]'categot[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]....[RSHIFT]'
 
+git_add_.
+git_commit_-m_[RSHIFT]'quantity_conversion[RSHIFT]'
+git_push
+[LSHIFT]Sorting_and_[LSHIFT]Filtering_option_
+[LSHIFT]Sorting_and_[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Filtering_[LSHIFT]Option_[RSHIFT]
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Implement_sorting_and_filtering_option_based_on_[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT];
+[LSHIFT]Sorting_and_[LSHIFT]Filtering_[RSHIFT]
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Implement_[LSHIFT]Sorting_and_filtering_option_based_on_[RSHIFT];[RSHIFT]
+[RSHIFT]8_[LSHIFT]Alphabetical_order[RSHIFT]
+[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT]8[BACKSPACE][LSHIFT]Recently_added[RSHIFT]
+[LSHIFT]Favorites[RSHIFT]
+[LSHIFT]Inger[BACKSPACE][BACKSPACE]rediebt[BACKSPACE][BACKSPACE]nt_categories[RSHIFT]
+[LSHIFT]Most_fe[BACKSPACE]requently_used_substitutions[LCONTROL]a[LCONTROL]x[LCONTROL]z
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT]Input_[LSHIFT]Validation_and_[LSHIFT]Deployment[RSHIFT]
+[LSHIFT][LSHIFT]Implement_proper_form_validation._[RSHIFT]Prevent_empty_ingerdient_names_,_duplicate_records_where_inappropriate_ab[BACKSPACE]nd_invalid_quantities_._[LSHIFT]Display_understan

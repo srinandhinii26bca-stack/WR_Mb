@@ -131,8 +131,20 @@ void main() {
       await tester.tap(find.text('Sour Cream'));
       await tester.pumpAndSettle();
       expect(find.text('Substitution Details'), findsOneWidget);
-      expect(find.text('Available Replacements'), findsOneWidget);
       expect(find.textContaining('Created on '), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Available Replacements'),
+        find.byType(ListView).last,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Available Replacements'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Cottage Cheese'),
+        find.byType(ListView).last,
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Greek Yogurt'), findsOneWidget);
       expect(find.text('Cottage Cheese'), findsOneWidget);
       await tester.dragUntilVisible(

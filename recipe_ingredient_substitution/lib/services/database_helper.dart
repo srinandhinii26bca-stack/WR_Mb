@@ -41,7 +41,22 @@ class DatabaseHelper {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: createSchema,
+      onUpgrade: upgradeSchema,
     );
+  }
+
+  /// Safely upgrades existing databases without losing user records.
+  static Future<void> upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE ${DatabaseSchema.tableSubstitutionCards} '
+        'ADD COLUMN usage_count INTEGER NOT NULL DEFAULT 0',
+      );
+    }
   }
 
   /// Creates all tables, indexes, and seeds culinary categories.
@@ -110,6 +125,7 @@ class DatabaseHelper {
       final cardData = <String, Object?>{
         'category_id': categoryId,
         'is_favorite': card.isFavorite ? 1 : 0,
+        'usage_count': card.usageCount,
         'dietary_tags': encodedTags,
         'created_at': card.createdAt.toIso8601String(),
         'updated_at': card.updatedAt.toIso8601String(),
@@ -186,6 +202,7 @@ class DatabaseHelper {
       SELECT
         c.id,
         c.is_favorite,
+        c.usage_count,
         c.dietary_tags,
         c.created_at,
         c.updated_at,
@@ -248,6 +265,7 @@ class DatabaseHelper {
         rating: row['rating'] as int?,
         dietaryTags: rawTags,
         isFavorite: (row['is_favorite'] as int? ?? 0) == 1,
+        usageCount: row['usage_count'] as int? ?? 0,
         createdAt:
             DateTime.tryParse(row['created_at'] as String? ?? '') ??
             DateTime.now(),
@@ -265,6 +283,15 @@ class DatabaseHelper {
       {'is_favorite': isFavorite ? 1 : 0},
       where: 'id = ?',
       whereArgs: [cardId],
+    );
+  }
+
+  Future<void> incrementCardUsage(String cardId) async {
+    final db = await database;
+    await db.rawUpdate(
+      'UPDATE ${DatabaseSchema.tableSubstitutionCards} '
+      'SET usage_count = usage_count + 1 WHERE id = ?',
+      [cardId],
     );
   }
 

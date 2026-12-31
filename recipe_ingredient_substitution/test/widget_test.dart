@@ -119,7 +119,12 @@ void main() {
       expect(find.text('My Substitutions'), findsOneWidget);
       expect(find.text('My Custom (2)'), findsOneWidget);
 
-      await tester.tap(find.text('Favourites'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Favourites'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Favourites (2)'), findsOneWidget);
       expect(find.text('Notes (0)'), findsOneWidget);

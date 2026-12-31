@@ -72,9 +72,7 @@ void main() {
 
       // Converter shows equivalents for 1 cup
       expect(find.text('Quantity Converter'), findsOneWidget);
-      expect(find.textContaining('16 tbsp'), findsOneWidget);
-      expect(find.textContaining('48 tsp'), findsOneWidget);
-      expect(find.textContaining('240 g'), findsOneWidget);
+      expect(find.text('Equivalent: 16 tbsp  •  48 tsp  •  240 g'), findsOneWidget);
 
       // Double the recipe quantity using 2× chip
       await tester.dragUntilVisible(
@@ -95,7 +93,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2 cups → 2 cups'), findsOneWidget);
       expect(
-        find.text('2 cups → 1 1/2 cup yogurt + 1/2 cup water'),
+        find.text('2 cups → 1 1/2 cups yogurt + 1/2 cup water'),
         findsOneWidget,
       );
 

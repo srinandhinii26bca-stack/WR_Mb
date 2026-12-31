@@ -19,7 +19,7 @@ enum KitchenUnit {
   String formatWithAmount(double amount) {
     final formatted = QuantityConverter.formatAmount(amount);
     if (this == KitchenUnit.cup) {
-      return '$formatted ${(amount - 1.0).abs() < 0.01 ? 'cup' : 'cups'}';
+      return '$formatted ${amount <= 1.0 + 0.01 ? 'cup' : 'cups'}';
     }
     return '$formatted $symbol';
   }
@@ -64,7 +64,7 @@ abstract final class QuantityConverter {
   );
 
   static final RegExp _inlineAmountPattern = RegExp(
-    r'(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)(?=\s*(?:tsp|teaspoons?|tbsp|tablespoons?|cups?|grams?|g\b|ml\b|oz|ounces?))',
+    r'(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)(\s*)(tsp|teaspoons?|tbsp|tablespoons?|cups?|grams?|g\b|ml\b|oz|ounces?)',
     caseSensitive: false,
   );
 
@@ -125,13 +125,22 @@ abstract final class QuantityConverter {
 
   /// Scales every recognized kitchen quantity inside [text] by [factor].
   /// For example, `"3/4 cup yogurt + 1/4 cup water"` scaled by `2` becomes
-  /// `"1 1/2 cup yogurt + 1/2 cup water"`.
+  /// `"1 1/2 cups yogurt + 1/2 cup water"`.
   static String scaleQuantityText(String text, double factor) {
     if ((factor - 1.0).abs() < 0.001) return text;
     return text.replaceAllMapped(_inlineAmountPattern, (match) {
       final parsed = parseNumber(match.group(1)!);
       if (parsed == null) return match.group(0)!;
-      return formatAmount(parsed * factor);
+      final scaled = parsed * factor;
+      final formatted = formatAmount(scaled);
+      final spacer = match.group(2) ?? ' ';
+      final rawUnit = match.group(3)!;
+      final unit = KitchenUnit.tryParse(rawUnit);
+      if (unit == KitchenUnit.cup) {
+        final cupWord = scaled <= 1.0 + 0.01 ? 'cup' : 'cups';
+        return '$formatted$spacer$cupWord';
+      }
+      return '$formatted$spacer$rawUnit';
     });
   }
 

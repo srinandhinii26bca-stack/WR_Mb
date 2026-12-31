@@ -456,9 +456,19 @@ class SavedProvider extends ChangeNotifier {
     int? rating,
     List<DietaryTag> dietaryTags = const [],
     bool isFavorite = false,
+    int? usageCount,
   }) async {
     final now = DateTime.now();
     final trimmedOriginalQty = originalQuantity?.trim();
+    int preservedUsage = usageCount ?? 0;
+    if (usageCount == null && existingId != null) {
+      for (final item in _substitutionCards) {
+        if (item.id == existingId) {
+          preservedUsage = item.usageCount;
+          break;
+        }
+      }
+    }
     final record = SubstitutionCardRecord(
       id: existingId ?? 'card_${_uuid.v4()}',
       originalName: originalName.trim(),
@@ -486,6 +496,7 @@ class SavedProvider extends ChangeNotifier {
       rating: rating,
       dietaryTags: dietaryTags,
       isFavorite: isFavorite,
+      usageCount: preservedUsage,
       createdAt: existingCreatedAt ?? now,
       updatedAt: now,
     );
@@ -524,6 +535,23 @@ class SavedProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> recordCardUsage(String id) async {
+    _substitutionCards = _substitutionCards.map((card) {
+      if (card.id == id) {
+        return card.copyWith(usageCount: card.usageCount + 1);
+      }
+      return card;
+    }).toList();
+    notifyListeners();
+
+    final db = _database;
+    if (db != null) {
+      await db.incrementCardUsage(id);
+    } else {
+      await _storage.saveSubstitutionCards(_substitutionCards);
+    }
+  }
+
   Future<void> deleteSubstitutionCard(String id) async {
     _substitutionCards = _substitutionCards
         .where((card) => card.id != id)
@@ -538,12 +566,16 @@ class SavedProvider extends ChangeNotifier {
     }
   }
 
-  /// Searches saved substitution cards with priority given to original
-  /// ingredient matches (exact -> prefix -> substring -> substitute/category).
+  /// Searches, filters, and sorts saved substitution cards.
+  ///
+  /// When [rawQuery] is non-empty, exact/prefix original ingredient matches are
+  /// prioritized first; ties and browse views follow [sortBy].
   List<SubstitutionCardRecord> searchSubstitutionCards(
     String rawQuery, {
     Set<DietaryTag> dietaryFilters = const {},
     String? categoryFilter,
+    bool favouritesOnly = false,
+    CardSortOption sortBy = CardSortOption.recentlyAdded,
   }) {
     final query = rawQuery.trim().toLowerCase();
     final normalizedCategory = categoryFilter != null
@@ -551,6 +583,9 @@ class SavedProvider extends ChangeNotifier {
         : null;
 
     final matches = _substitutionCards.where((card) {
+      if (favouritesOnly && !card.isFavorite) {
+        return false;
+      }
       if (normalizedCategory != null &&
           AppCategories.normalize(card.category) != normalizedCategory) {
         return false;
@@ -565,8 +600,6 @@ class SavedProvider extends ChangeNotifier {
           card.substitutes.any((s) => s.name.toLowerCase().contains(query));
     }).toList();
 
-    if (query.isEmpty) return matches;
-
     int rank(SubstitutionCardRecord card) {
       final original = card.originalName.toLowerCase();
       if (original == query) return 0;
@@ -578,10 +611,32 @@ class SavedProvider extends ChangeNotifier {
       return 4;
     }
 
+    int compareBySort(SubstitutionCardRecord a, SubstitutionCardRecord b) {
+      return switch (sortBy) {
+        CardSortOption.alphabetical => a.originalName.toLowerCase().compareTo(
+          b.originalName.toLowerCase(),
+        ),
+        CardSortOption.recentlyAdded => b.updatedAt.compareTo(a.updatedAt),
+        CardSortOption.favoritesFirst => () {
+          if (a.isFavorite != b.isFavorite) {
+            return a.isFavorite ? -1 : 1;
+          }
+          return b.updatedAt.compareTo(a.updatedAt);
+        }(),
+        CardSortOption.mostUsed => () {
+          final usageDiff = b.usageCount.compareTo(a.usageCount);
+          if (usageDiff != 0) return usageDiff;
+          return b.updatedAt.compareTo(a.updatedAt);
+        }(),
+      };
+    }
+
     matches.sort((a, b) {
-      final scoreDiff = rank(a).compareTo(rank(b));
-      if (scoreDiff != 0) return scoreDiff;
-      return b.updatedAt.compareTo(a.updatedAt);
+      if (query.isNotEmpty) {
+        final scoreDiff = rank(a).compareTo(rank(b));
+        if (scoreDiff != 0) return scoreDiff;
+      }
+      return compareBySort(a, b);
     });
     return matches;
   }

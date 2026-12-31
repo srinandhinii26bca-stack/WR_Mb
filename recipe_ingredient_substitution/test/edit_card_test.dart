@@ -131,6 +131,12 @@ void main() {
       expect(find.text('Substitution Details'), findsOneWidget);
       expect(find.text('Cultured Buttermilk'), findsOneWidget);
       expect(find.text('Qty: 1 1/2 cups'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Oat Milk + Apple Cider Vinegar'),
+        find.byType(ListView).last,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Oat Milk + Apple Cider Vinegar'), findsOneWidget);
       expect(
         find.text('1 1/2 cups → 1 1/2 cups + 1.5 tbsp vinegar'),

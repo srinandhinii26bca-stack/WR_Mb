@@ -3,7 +3,7 @@ import '../core/constants/app_categories.dart';
 /// SQLite schema definitions, table/column constants, and seed categories.
 abstract final class DatabaseSchema {
   static const String databaseName = 'recipe_substitution.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // Tables
   static const String tableCategories = 'categories';
@@ -29,6 +29,7 @@ abstract final class DatabaseSchema {
       id TEXT PRIMARY KEY,
       category_id INTEGER NOT NULL,
       is_favorite INTEGER NOT NULL DEFAULT 0,
+      usage_count INTEGER NOT NULL DEFAULT 0,
       dietary_tags TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
