@@ -54,4 +54,46 @@ void main() {
       );
     },
   );
+
+  test(
+    'searchCardsBySubstitute identifies original ingredients a substitute replaces',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final provider = SavedProvider(LocalStorageService(prefs));
+
+      await provider.saveSubstitutionCard(
+        originalName: 'Sour Cream',
+        category: 'Dairy',
+        substitutes: const [
+          SubstituteOption(name: 'Greek Yogurt', quantity: '1 cup'),
+        ],
+        dietaryTags: const [DietaryTag.glutenFree],
+      );
+      await provider.saveSubstitutionCard(
+        originalName: 'Heavy Cream',
+        category: 'Dairy',
+        substitutes: const [
+          SubstituteOption(name: 'Greek Yogurt + Milk', quantity: '1 cup'),
+        ],
+        dietaryTags: const [DietaryTag.glutenFree],
+      );
+      await provider.saveSubstitutionCard(
+        originalName: 'Egg',
+        category: 'Baking',
+        substitutes: const [
+          SubstituteOption(name: 'Applesauce', quantity: '1/4 cup'),
+        ],
+        dietaryTags: const [DietaryTag.vegan, DietaryTag.eggFree],
+      );
+
+      final matches = provider.searchCardsBySubstitute('greek yogurt');
+      expect(matches, hasLength(2));
+      expect(
+        matches.map((m) => m.card.originalName).toList(),
+        equals(['Sour Cream', 'Heavy Cream']),
+      );
+      expect(matches.first.substitute.name, 'Greek Yogurt');
+    },
+  );
 }

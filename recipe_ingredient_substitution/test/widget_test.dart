@@ -172,8 +172,13 @@ void main() {
 
       // Navigate back to Home and test Add Original Ingredient form
       await tester.tap(find.text('Home'));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).first, const Offset(0, 400));
+      await tester.dragUntilVisible(
+        find.text('Add Missing Original Ingredient'),
+        find.byType(ListView).first,
+        const Offset(0, -180),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add Missing Original Ingredient'));
       await tester.pumpAndSettle();

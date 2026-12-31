@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../models/cooking_note.dart';
 import '../models/dietary_tag.dart';
 import '../models/original_ingredient_entry.dart';
+import '../models/reverse_substitute_match.dart';
 import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
 import '../models/substitution_card_record.dart';
@@ -407,6 +408,44 @@ class SavedProvider extends ChangeNotifier {
       final scoreDiff = rank(a).compareTo(rank(b));
       if (scoreDiff != 0) return scoreDiff;
       return b.updatedAt.compareTo(a.updatedAt);
+    });
+    return matches;
+  }
+
+  /// Reverse-searches saved substitution cards by substitute ingredient name
+  /// to identify which original ingredients that substitute can replace.
+  List<ReverseCardMatch> searchCardsBySubstitute(
+    String rawQuery, {
+    Set<DietaryTag> dietaryFilters = const {},
+  }) {
+    final query = rawQuery.trim().toLowerCase();
+    final matches = <ReverseCardMatch>[];
+
+    for (final card in _substitutionCards) {
+      if (dietaryFilters.isNotEmpty &&
+          !dietaryFilters.every(card.dietaryTags.contains)) {
+        continue;
+      }
+      for (final sub in card.substitutes) {
+        if (query.isEmpty || sub.name.toLowerCase().contains(query)) {
+          matches.add(ReverseCardMatch(card: card, substitute: sub));
+        }
+      }
+    }
+
+    if (query.isEmpty) return matches;
+
+    int rank(ReverseCardMatch match) {
+      final name = match.substitute.name.toLowerCase();
+      if (name == query) return 0;
+      if (name.startsWith(query)) return 1;
+      return 2;
+    }
+
+    matches.sort((a, b) {
+      final scoreDiff = rank(a).compareTo(rank(b));
+      if (scoreDiff != 0) return scoreDiff;
+      return b.card.updatedAt.compareTo(a.card.updatedAt);
     });
     return matches;
   }

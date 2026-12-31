@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../models/reverse_substitute_match.dart';
 import '../../providers/saved_provider.dart';
 import '../../providers/substitution_provider.dart';
 import '../../routes/app_routes.dart';
@@ -22,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _liveQuery = '';
+  IngredientSearchMode _searchMode = IngredientSearchMode.byOriginal;
 
   @override
   void dispose() {
@@ -77,10 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final trimmedQuery = _liveQuery.trim();
     final isSearching = trimmedQuery.isNotEmpty;
-    final matchedCards = isSearching
+    final isBySubstitute = _searchMode == IngredientSearchMode.bySubstitute;
+    final matchedCards = isSearching && !isBySubstitute
         ? savedProvider.searchSubstitutionCards(trimmedQuery)
         : const [];
-    final matchedIngredients = isSearching
+    final matchedIngredients = isSearching && !isBySubstitute
         ? substitutionProvider.ingredients.where((ingredient) {
             final q = trimmedQuery.toLowerCase();
             return ingredient.name.toLowerCase().contains(q) ||
@@ -89,6 +93,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   (sub) => sub.name.toLowerCase().contains(q),
                 );
           }).toList()
+        : const [];
+    final reverseCardMatches = isSearching && isBySubstitute
+        ? savedProvider.searchCardsBySubstitute(trimmedQuery)
+        : const [];
+    final reverseGuideMatches = isSearching && isBySubstitute
+        ? substitutionProvider.searchGuidesBySubstitute(trimmedQuery)
         : const [];
 
     return Scaffold(
@@ -125,6 +135,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   AppSearchBar(
                     controller: _searchController,
+                    hintText: isBySubstitute
+                        ? 'Search a substitute (e.g., yogurt, oat milk)'
+                        : AppStrings.searchHint,
                     onChanged: _onSearchChanged,
                     onSubmitted: _submitSearch,
                     onClear: _clearSearch,
@@ -144,8 +157,108 @@ class _HomeScreenState extends State<HomeScreen> {
                                 _submitSearch(_searchController.text),
                           ),
                   ),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<IngredientSearchMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: IngredientSearchMode.byOriginal,
+                          icon: Icon(Icons.kitchen_outlined, size: 16),
+                          label: Text(
+                            'By Original',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: IngredientSearchMode.bySubstitute,
+                          icon: Icon(Icons.swap_horiz_rounded, size: 16),
+                          label: Text(
+                            'By Substitute',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                      selected: {_searchMode},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _searchMode = selection.first),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (isSearching) ...[
+                  if (isSearching && isBySubstitute) ...[
+                    if (reverseCardMatches.isEmpty &&
+                        reverseGuideMatches.isEmpty)
+                      EmptyStateView(
+                        icon: Icons.search_off_rounded,
+                        title: 'No original ingredients found',
+                        subtitle:
+                            'No saved cards or guides use "$trimmedQuery" as a substitute yet.',
+                        actionLabel: 'Save Substitution Card',
+                        onAction: _openSaveSubstitutionCard,
+                      )
+                    else ...[
+                      if (reverseCardMatches.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Saved Cards Using "$trimmedQuery"',
+                          subtitle:
+                              'Original ingredients this substitute can replace.',
+                          count: reverseCardMatches.length,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        for (final match in reverseCardMatches)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: ReverseMatchCard(
+                              substituteName: match.substitute.name,
+                              replacesIngredientName: match.card.originalName,
+                              category: match.card.category,
+                              originalQuantity: match.card.hasOriginalQuantity
+                                  ? match.card.originalQuantity!
+                                  : 'As needed',
+                              replacementQuantity:
+                                  match.substitute.displayQuantity,
+                              badgeText: 'Saved Card',
+                              onTap: () => Navigator.of(context).pushNamed(
+                                AppRoutes.substitutionCardDetail,
+                                arguments: match.card,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      if (reverseGuideMatches.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Guides Using "$trimmedQuery"',
+                          subtitle:
+                              'Tap any match to view ratios and dietary details.',
+                          count: reverseGuideMatches.length,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        for (final match in reverseGuideMatches)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: ReverseMatchCard(
+                              substituteName: match.substitution.name,
+                              replacesIngredientName: match.ingredient.name,
+                              category: match.ingredient.category,
+                              originalQuantity: match.ingredient.defaultUnit,
+                              replacementQuantity: match.substitution.ratio,
+                              onTap: () => Navigator.of(context).pushNamed(
+                                AppRoutes.ingredientDetail,
+                                arguments: match.ingredient,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ] else if (isSearching) ...[
                     if (matchedCards.isEmpty && matchedIngredients.isEmpty)
                       EmptyStateView(
                         icon: Icons.search_off_rounded,

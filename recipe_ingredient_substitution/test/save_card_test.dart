@@ -159,6 +159,22 @@ void main() {
       expect(find.text('Sour Cream'), findsOneWidget);
       expect(find.text('Greek Yogurt'), findsOneWidget);
 
+      // Switch to By Substitute mode and search by substitute ingredient
+      await tester.tap(find.text('By Substitute'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'greek yogurt');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Saved Cards Using'), findsOneWidget);
+      expect(find.text('Greek Yogurt'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText &&
+              widget.text.toPlainText().contains('Replaces Sour Cream'),
+        ),
+        findsOneWidget,
+      );
+
       // Clear search restores dashboard
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();

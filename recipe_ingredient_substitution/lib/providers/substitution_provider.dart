@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/dietary_tag.dart';
 import '../models/ingredient.dart';
+import '../models/reverse_substitute_match.dart';
 import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
 import '../services/substitution_repository.dart';
@@ -178,5 +179,41 @@ class SubstitutionProvider extends ChangeNotifier {
       }
     }
     return resolved;
+  }
+
+  /// Reverse-searches ingredient guides by substitute name to identify which
+  /// original ingredients a substitute can replace.
+  List<ReverseGuideMatch> searchGuidesBySubstitute(
+    String rawQuery, {
+    Set<DietaryTag> dietaryFilters = const {},
+  }) {
+    final query = rawQuery.trim().toLowerCase();
+    final matches = <ReverseGuideMatch>[];
+
+    for (final ingredient in _ingredients) {
+      for (final sub in ingredient.substitutions) {
+        if (dietaryFilters.isNotEmpty &&
+            !dietaryFilters.every(sub.dietaryTags.contains)) {
+          continue;
+        }
+        if (query.isEmpty || sub.name.toLowerCase().contains(query)) {
+          matches.add(
+            ReverseGuideMatch(ingredient: ingredient, substitution: sub),
+          );
+        }
+      }
+    }
+
+    if (query.isEmpty) return matches;
+
+    int rank(ReverseGuideMatch match) {
+      final name = match.substitution.name.toLowerCase();
+      if (name == query) return 0;
+      if (name.startsWith(query)) return 1;
+      return 2;
+    }
+
+    matches.sort((a, b) => rank(a).compareTo(rank(b)));
+    return matches;
   }
 }

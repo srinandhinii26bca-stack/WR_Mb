@@ -7,4 +7,8 @@ git_push
 git_commit_-m_[RSHIFT][RSHIFT]'[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Ingredient_[LSHIFT]Search_[RSHIFT]'
 git_push
 [LSHIFT]Search_by_[LSHIFT]Substitute_[LSHIFT]Ingredient[RSHIFT]
-[LSHIFT]Allow_users_to_search_using_asu_substitute_ingredient_and_identify_which_original_ingredients_it_can_replace
+[LSHIFT]Allow_users_to_search_using_asu_substitute_ingredient_and_identify_which_original_ingredients_it_can_replacegit_add_.
+git_commit_-m_[RSHIFT]'_[LSHIFT]Search_by_[LSHIFT][LSHIFT][LSHIFT][LSHIFT]Substitute_[LSHIFT]Ingredient[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT]'
+git_push
+[LSHIFT]Edit_[LSHIFT]Substitution_[LSHIFT]Cards[RSHIFT]
+[LSHIFT]Allo_[BACKSPACE]w_users_to_edit_existing_substitution_cards,_incluf[BACKSPACE]ding_original_ingredient_names,subst[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]_substitue[BACKSPACE]te_ingredients,_quantities_and_cooking_notesgit_add_.
