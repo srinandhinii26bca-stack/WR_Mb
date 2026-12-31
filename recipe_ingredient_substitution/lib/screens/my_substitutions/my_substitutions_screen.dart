@@ -372,7 +372,10 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                                     arguments: card,
                                   ),
                                   onToggleFavorite: () =>
-                                      savedProvider.toggleCardFavorite(card.id),
+                                      toggleCardFavouriteWithFeedback(
+                                        context,
+                                        card,
+                                      ),
                                   onEdit: () => Navigator.of(context).pushNamed(
                                     AppRoutes.saveSubstitutionCard,
                                     arguments: card,
@@ -452,7 +455,7 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                               arguments: card,
                             ),
                             onToggleFavorite: () =>
-                                savedProvider.toggleCardFavorite(card.id),
+                                toggleCardFavouriteWithFeedback(context, card),
                             onEdit: () => Navigator.of(context).pushNamed(
                               AppRoutes.saveSubstitutionCard,
                               arguments: card,

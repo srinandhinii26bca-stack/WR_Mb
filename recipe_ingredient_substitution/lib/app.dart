@@ -83,7 +83,10 @@ class _AppShellState extends State<_AppShell> {
           const MySubstitutionsScreen(
             key: PageStorageKey<String>('my_substitutions_tab'),
           ),
-          const SavedScreen(key: PageStorageKey<String>('favourites_tab')),
+          SavedScreen(
+            key: const PageStorageKey<String>('favourites_tab'),
+            onBrowseSubstitutions: () => _goToTab(1),
+          ),
           const SettingsScreen(key: PageStorageKey<String>('settings_tab')),
         ],
       ),

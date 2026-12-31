@@ -55,7 +55,7 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
         actions: [
           FavouriteIconButton(
             isFavourite: card.isFavorite,
-            onPressed: () => savedProvider.toggleCardFavorite(card.id),
+            onPressed: () => toggleCardFavouriteWithFeedback(context, card),
           ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),

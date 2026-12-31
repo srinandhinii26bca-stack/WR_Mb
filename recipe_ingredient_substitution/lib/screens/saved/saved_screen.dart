@@ -12,47 +12,114 @@ import '../notes/add_cooking_note_screen.dart';
 
 enum _SavedTab { favourites, notes, history }
 
+enum _FavouriteFilter { all, cards, swaps, ingredients }
+
 class SavedScreen extends StatefulWidget {
-  const SavedScreen({super.key});
+  const SavedScreen({super.key, this.onBrowseSubstitutions});
+
+  final VoidCallback? onBrowseSubstitutions;
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
 }
 
 class _SavedScreenState extends State<SavedScreen> {
+  final TextEditingController _searchController = TextEditingController();
   _SavedTab _activeTab = _SavedTab.favourites;
+  _FavouriteFilter _favFilter = _FavouriteFilter.all;
+  String _favQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openAddNote() {
     Navigator.of(context).pushNamed(AppRoutes.addCookingNote);
   }
 
+  void _clearFavSearch() {
+    _searchController.clear();
+    setState(() => _favQuery = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final savedProvider = context.watch<SavedProvider>();
     final substitutionProvider = context.watch<SubstitutionProvider>();
 
-    final favoriteSubs = substitutionProvider.resolveSubstitutionsByKeys(
-      savedProvider.favoriteSubstitutionKeys,
-    );
-    final favoriteIngredients = savedProvider.favoriteIds
-        .map(substitutionProvider.findById)
-        .where((item) => item != null)
-        .toList();
-    final favoriteCards = savedProvider.substitutionCards
+    final query = _favQuery.trim().toLowerCase();
+    final allFavoriteCards = savedProvider.substitutionCards
         .where((card) => card.isFavorite)
         .toList();
+    final allFavoriteSubs = substitutionProvider.resolveSubstitutionsByKeys(
+      savedProvider.favoriteSubstitutionKeys,
+    );
+    final allFavoriteIngredients = savedProvider.favoriteIds
+        .map(substitutionProvider.findById)
+        .where((item) => item != null)
+        .cast<dynamic>()
+        .toList();
+
+    final totalSaved =
+        allFavoriteCards.length +
+        allFavoriteSubs.length +
+        allFavoriteIngredients.length;
+
+    final favoriteCards = allFavoriteCards.where((card) {
+      if (_favFilter != _FavouriteFilter.all &&
+          _favFilter != _FavouriteFilter.cards) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return card.originalName.toLowerCase().contains(query) ||
+          card.category.toLowerCase().contains(query) ||
+          card.substitutes.any((s) => s.name.toLowerCase().contains(query));
+    }).toList();
+
+    final favoriteSubs = allFavoriteSubs.where((item) {
+      if (_favFilter != _FavouriteFilter.all &&
+          _favFilter != _FavouriteFilter.swaps) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return item.ingredientName.toLowerCase().contains(query) ||
+          item.substitution.name.toLowerCase().contains(query);
+    }).toList();
+
+    final favoriteIngredients = allFavoriteIngredients.where((ingredient) {
+      if (_favFilter != _FavouriteFilter.all &&
+          _favFilter != _FavouriteFilter.ingredients) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return (ingredient.name as String).toLowerCase().contains(query) ||
+          (ingredient.category as String).toLowerCase().contains(query);
+    }).toList();
+
+    final hasFilteredResults =
+        favoriteCards.isNotEmpty ||
+        favoriteSubs.isNotEmpty ||
+        favoriteIngredients.isNotEmpty;
+
     final notes = savedProvider.cookingNotes;
     final history = savedProvider.history;
-    final totalSaved =
-        favoriteSubs.length +
-        favoriteIngredients.length +
-        favoriteCards.length;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.favouritesTitle),
         actions: [
+          if (_activeTab == _SavedTab.favourites)
+            IconButton(
+              tooltip: 'Save Substitution Card',
+              icon: const Icon(Icons.add_circle_outline_rounded),
+              onPressed: () => Navigator.of(
+                context,
+              ).pushNamed(AppRoutes.saveSubstitutionCard),
+            ),
           if (_activeTab == _SavedTab.notes)
             IconButton(
               tooltip: 'Add Cooking Note',
@@ -114,103 +181,221 @@ class _SavedScreenState extends State<SavedScreen> {
             child: switch (_activeTab) {
               _SavedTab.favourites =>
                 totalSaved == 0
-                    ? const EmptyStateView(
-                        icon: Icons.favorite_border_rounded,
-                        title: AppStrings.emptySavedTitle,
-                        subtitle: AppStrings.emptySavedSubtitle,
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const EmptyStateView(
+                                icon: Icons.favorite_border_rounded,
+                                title: AppStrings.emptySavedTitle,
+                                subtitle: AppStrings.emptySavedSubtitle,
+                              ),
+                              if (widget.onBrowseSubstitutions != null) ...[
+                                AppButton(
+                                  label: 'Browse Substitutions',
+                                  icon: Icons.swap_horiz_rounded,
+                                  variant: AppButtonVariant.tonal,
+                                  onPressed: widget.onBrowseSubstitutions,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                              ],
+                              AppButton(
+                                label: 'Create Substitution Card',
+                                icon: Icons.add_rounded,
+                                onPressed: () => Navigator.of(
+                                  context,
+                                ).pushNamed(AppRoutes.saveSubstitutionCard),
+                              ),
+                            ],
+                          ),
+                        ),
                       )
-                    : ListView(
-                        padding: AppSpacing.screenPadding,
+                    : Column(
                         children: [
-                          if (favoriteCards.isNotEmpty) ...[
-                            Text(
-                              'Favourite Substitution Cards',
-                              style: theme.textTheme.titleMedium,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              0,
+                              AppSpacing.md,
+                              AppSpacing.xs,
                             ),
-                            const SizedBox(height: AppSpacing.xs),
-                            for (final card in favoriteCards)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.sm,
-                                ),
-                                child: StructuredSubstitutionCard(
-                                  card: card,
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    AppRoutes.substitutionCardDetail,
-                                    arguments: card,
-                                  ),
-                                  onToggleFavorite: () =>
-                                      savedProvider.toggleCardFavorite(card.id),
-                                  onEdit: () => Navigator.of(context).pushNamed(
-                                    AppRoutes.saveSubstitutionCard,
-                                    arguments: card,
-                                  ),
-                                  onDelete: () =>
-                                      confirmAndDeleteSubstitutionCard(
-                                        context,
-                                        card,
-                                      ),
-                                ),
+                            child: AppSearchBar(
+                              controller: _searchController,
+                              hintText: 'Search your favourites...',
+                              onChanged: (value) =>
+                                  setState(() => _favQuery = value),
+                              onClear: _clearFavSearch,
+                            ),
+                          ),
+                          SizedBox(
+                            height: 44,
+                            child: ListView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
                               ),
-                            const SizedBox(height: AppSpacing.md),
-                          ],
-                          if (favoriteSubs.isNotEmpty) ...[
-                            Text(
-                              'Favourite Substitutions',
-                              style: theme.textTheme.titleMedium,
+                              scrollDirection: Axis.horizontal,
+                              children: [
+                                for (final option in _FavouriteFilter.values)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: AppSpacing.xs,
+                                    ),
+                                    child: ChoiceChip(
+                                      label: Text(switch (option) {
+                                        _FavouriteFilter.all =>
+                                          'All ($totalSaved)',
+                                        _FavouriteFilter.cards =>
+                                          'Cards (${allFavoriteCards.length})',
+                                        _FavouriteFilter.swaps =>
+                                          'Swaps (${allFavoriteSubs.length})',
+                                        _FavouriteFilter.ingredients =>
+                                          'Ingredients (${allFavoriteIngredients.length})',
+                                      }),
+                                      selected: _favFilter == option,
+                                      onSelected: (_) =>
+                                          setState(() => _favFilter = option),
+                                    ),
+                                  ),
+                              ],
                             ),
-                            const SizedBox(height: AppSpacing.xs),
-                            for (final item in favoriteSubs)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.sm,
-                                ),
-                                child: CompactSubstitutionTile(
-                                  item: item,
-                                  isFavorite: true,
-                                  badgeText: item.substitution.isCustom
-                                      ? 'Custom'
-                                      : null,
-                                  onToggleFavorite: () => savedProvider
-                                      .toggleFavoriteSubstitution(
-                                        ingredientId: item.ingredientId,
-                                        substitutionId: item.substitution.id,
-                                      ),
-                                  onTap: () {
-                                    final ingredient = substitutionProvider
-                                        .findById(item.ingredientId);
-                                    if (ingredient != null) {
-                                      Navigator.of(context).pushNamed(
-                                        AppRoutes.ingredientDetail,
-                                        arguments: ingredient,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Expanded(
+                            child: !hasFilteredResults
+                                ? EmptyStateView(
+                                    icon: Icons.search_off_rounded,
+                                    title: 'No matching favourites',
+                                    subtitle:
+                                        'Try another keyword or reset the filter chip.',
+                                    actionLabel: 'Reset Filter',
+                                    onAction: () {
+                                      _clearFavSearch();
+                                      setState(
+                                        () => _favFilter = _FavouriteFilter.all,
                                       );
-                                    }
-                                  },
-                                ),
-                              ),
-                            const SizedBox(height: AppSpacing.md),
-                          ],
-                          if (favoriteIngredients.isNotEmpty) ...[
-                            Text(
-                              'Bookmarked Ingredients',
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            for (final ingredient in favoriteIngredients)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.sm,
-                                ),
-                                child: IngredientCard(
-                                  ingredient: ingredient!,
-                                  isFavorite: true,
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    AppRoutes.ingredientDetail,
-                                    arguments: ingredient,
+                                    },
+                                  )
+                                : ListView(
+                                    padding: AppSpacing.screenPadding,
+                                    children: [
+                                      if (favoriteCards.isNotEmpty) ...[
+                                        SectionHeader(
+                                          title: 'Favourite Substitution Cards',
+                                          subtitle:
+                                              'Pinned for instant kitchen access.',
+                                          count: favoriteCards.length,
+                                        ),
+                                        const SizedBox(height: AppSpacing.xs),
+                                        for (final card in favoriteCards)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: AppSpacing.sm,
+                                            ),
+                                            child: StructuredSubstitutionCard(
+                                              card: card,
+                                              onTap: () => Navigator.of(context)
+                                                  .pushNamed(
+                                                    AppRoutes
+                                                        .substitutionCardDetail,
+                                                    arguments: card,
+                                                  ),
+                                              onToggleFavorite: () =>
+                                                  toggleCardFavouriteWithFeedback(
+                                                    context,
+                                                    card,
+                                                  ),
+                                              onEdit: () =>
+                                                  Navigator.of(
+                                                    context,
+                                                  ).pushNamed(
+                                                    AppRoutes
+                                                        .saveSubstitutionCard,
+                                                    arguments: card,
+                                                  ),
+                                              onDelete: () =>
+                                                  confirmAndDeleteSubstitutionCard(
+                                                    context,
+                                                    card,
+                                                  ),
+                                            ),
+                                          ),
+                                        const SizedBox(height: AppSpacing.md),
+                                      ],
+                                      if (favoriteSubs.isNotEmpty) ...[
+                                        SectionHeader(
+                                          title: 'Favourite Substitutions',
+                                          count: favoriteSubs.length,
+                                        ),
+                                        const SizedBox(height: AppSpacing.xs),
+                                        for (final item in favoriteSubs)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: AppSpacing.sm,
+                                            ),
+                                            child: CompactSubstitutionTile(
+                                              item: item,
+                                              isFavorite: true,
+                                              badgeText:
+                                                  item.substitution.isCustom
+                                                  ? 'Custom'
+                                                  : null,
+                                              onToggleFavorite: () =>
+                                                  savedProvider
+                                                      .toggleFavoriteSubstitution(
+                                                        ingredientId:
+                                                            item.ingredientId,
+                                                        substitutionId:
+                                                            item.substitution.id,
+                                                      ),
+                                              onTap: () {
+                                                final ingredient =
+                                                    substitutionProvider
+                                                        .findById(
+                                                          item.ingredientId,
+                                                        );
+                                                if (ingredient != null) {
+                                                  Navigator.of(
+                                                    context,
+                                                  ).pushNamed(
+                                                    AppRoutes.ingredientDetail,
+                                                    arguments: ingredient,
+                                                  );
+                                                }
+                                              },
+                                            ),
+                                          ),
+                                        const SizedBox(height: AppSpacing.md),
+                                      ],
+                                      if (favoriteIngredients.isNotEmpty) ...[
+                                        SectionHeader(
+                                          title: 'Bookmarked Ingredients',
+                                          count: favoriteIngredients.length,
+                                        ),
+                                        const SizedBox(height: AppSpacing.xs),
+                                        for (final ingredient
+                                            in favoriteIngredients)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: AppSpacing.sm,
+                                            ),
+                                            child: IngredientCard(
+                                              ingredient: ingredient,
+                                              isFavorite: true,
+                                              onTap: () =>
+                                                  Navigator.of(
+                                                    context,
+                                                  ).pushNamed(
+                                                    AppRoutes.ingredientDetail,
+                                                    arguments: ingredient,
+                                                  ),
+                                            ),
+                                          ),
+                                      ],
+                                    ],
                                   ),
-                                ),
-                              ),
-                          ],
+                          ),
                         ],
                       ),
               _SavedTab.notes =>
@@ -280,14 +465,14 @@ class _SavedScreenState extends State<SavedScreen> {
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.secondaryContainer,
+                                  color: colorScheme.secondaryContainer,
                                   borderRadius: BorderRadius.circular(
                                     AppRadii.md,
                                   ),
                                 ),
                                 child: Icon(
                                   Icons.swap_horiz_rounded,
-                                  color: theme.colorScheme.onSecondaryContainer,
+                                  color: colorScheme.onSecondaryContainer,
                                 ),
                               ),
                               title: Text(
