@@ -11,3 +11,19 @@ git_push
 favourites_management_[RSHIFT]
 
 allow_users_to_mark_frequently_used_substitution_card_as_favourites.create_a_dedicated_favourites_screen_for_quick_ax[BACKSPACE]ccess
+git_add_.
+git_commit_-m_[RSHIFT]'favourite_[BACKSPACE]s_management[RSHIFT]'
+git_push_
+sqllit[BACKSPACE][BACKSPACE][BACKSPACE]ite_database_integration_[RSHIFT]
+
+integrate_sqlite_into_the_flutter_application_using_an_approiate_flutter_database_package.[RSHIFT]
+create_structured_tables_to_store_original_ingridents_,_substitute_ingridents_,_quantities_,_notes_,_categories_and_favourite_status_
+crud_operations_[RSHIFT]
+
+implemenr[BACKSPACE]t_complete_database_operations_[RSHIFT]
+[RSHIFT]8_create_new_substitution_records_[RSHIFT]
+read_and_display_saved_records_[RSHIFT]
+update_exisy[BACKSPACE]ting_records_[RSHIFT]
+delete_unwanted_records[RSHIFT]
+[RSHIFT]
+ensure_that_data_remi[BACKSPACE]ains_available_after_closing_and_reopening_the_application[LCONTROL]a[LCONTROL]x

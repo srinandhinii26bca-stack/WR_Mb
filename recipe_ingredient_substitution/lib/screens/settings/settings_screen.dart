@@ -93,11 +93,11 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   title: Text(
-                    'Offline Dataset',
+                    'Local SQLite Database',
                     style: theme.textTheme.titleSmall,
                   ),
                   subtitle: Text(
-                    '${substitutionProvider.ingredients.length} ingredients ready without internet',
+                    '${substitutionProvider.ingredients.length} guides  •  ${savedProvider.substitutionCards.length} saved cards offline',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

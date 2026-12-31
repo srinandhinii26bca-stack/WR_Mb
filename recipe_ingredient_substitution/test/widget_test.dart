@@ -168,7 +168,7 @@ void main() {
       expect(find.text('Appearance'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.dark_mode_outlined));
       await tester.pumpAndSettle();
-      expect(find.text('Offline Dataset'), findsOneWidget);
+      expect(find.text('Local SQLite Database'), findsOneWidget);
 
       // Navigate back to Home and test Add Original Ingredient form
       await tester.tap(find.text('Home'));

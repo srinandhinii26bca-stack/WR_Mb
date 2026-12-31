@@ -10,10 +10,11 @@ import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
 import '../models/substitution_card_record.dart';
 import '../models/substitution_history_entry.dart';
+import '../services/database_helper.dart';
 import '../services/local_storage_service.dart';
 
 class SavedProvider extends ChangeNotifier {
-  SavedProvider(this._storage)
+  SavedProvider(this._storage, {this._database})
     : _favoriteIds = _storage.loadFavoriteIds(),
       _favoriteSubstitutionKeys = _storage.loadFavoriteSubstitutionKeys(),
       _customSubstitutions = _storage.loadCustomSubstitutions(),
@@ -23,7 +24,10 @@ class SavedProvider extends ChangeNotifier {
       _history = _storage.loadHistory();
 
   final LocalStorageService _storage;
+  final DatabaseHelper? _database;
   final Uuid _uuid = const Uuid();
+  bool _isDatabaseLoaded = false;
+
   Set<String> _favoriteIds;
   Set<String> _favoriteSubstitutionKeys;
   List<SavedSubstitutionItem> _customSubstitutions;
@@ -31,6 +35,9 @@ class SavedProvider extends ChangeNotifier {
   List<CookingNote> _cookingNotes;
   List<SubstitutionCardRecord> _substitutionCards;
   List<SubstitutionHistoryEntry> _history;
+
+  bool get isUsingSqlite => _database != null;
+  bool get isDatabaseLoaded => _isDatabaseLoaded;
 
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
   Set<String> get favoriteSubstitutionKeys =>
@@ -44,7 +51,67 @@ class SavedProvider extends ChangeNotifier {
       List.unmodifiable(_substitutionCards);
   List<SubstitutionHistoryEntry> get history => List.unmodifiable(_history);
 
-  /// Total unique count of saved substitutions (favorited + user-added custom swaps + saved cards).
+  /// Loads structured data from SQLite, migrating any legacy SharedPreferences
+  /// records on first launch so existing data is preserved.
+  Future<void> loadFromDatabase() async {
+    final db = _database;
+    if (db == null) return;
+
+    await _migrateLegacyPrefsIfNeeded(db);
+
+    _substitutionCards = await db.fetchSubstitutionCards();
+    _originalIngredients = await db.fetchOriginalIngredients();
+    _cookingNotes = await db.fetchCookingNotes();
+    _customSubstitutions = await db.fetchCustomSubstitutions();
+    _favoriteIds = await db.fetchFavoriteKeysByType('ingredient');
+    _favoriteSubstitutionKeys = await db.fetchFavoriteKeysByType(
+      'substitution',
+    );
+    _isDatabaseLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _migrateLegacyPrefsIfNeeded(DatabaseHelper db) async {
+    final existingCount = await db.countTotalRecords();
+    if (existingCount > 0) return;
+
+    final legacyCards = _storage.loadSubstitutionCards();
+    for (final card in legacyCards) {
+      await db.upsertSubstitutionCard(card);
+    }
+    final legacyOriginals = _storage.loadOriginalIngredients();
+    for (final entry in legacyOriginals) {
+      await db.insertOriginalIngredient(entry);
+    }
+    final legacyNotes = _storage.loadCookingNotes();
+    for (final note in legacyNotes) {
+      await db.upsertCookingNote(note);
+    }
+    final legacyCustom = _storage.loadCustomSubstitutions();
+    final legacyFavSubKeys = _storage.loadFavoriteSubstitutionKeys();
+    for (final item in legacyCustom) {
+      await db.upsertCustomSubstitution(
+        item,
+        isFavorite: legacyFavSubKeys.contains(item.compositeKey),
+      );
+    }
+    for (final id in _storage.loadFavoriteIds()) {
+      await db.setFavoriteItem(
+        itemKey: id,
+        itemType: 'ingredient',
+        isFavorite: true,
+      );
+    }
+    for (final key in legacyFavSubKeys) {
+      await db.setFavoriteItem(
+        itemKey: key,
+        itemType: 'substitution',
+        isFavorite: true,
+      );
+    }
+  }
+
+  /// Total unique count of saved substitutions (favorited + custom swaps + saved cards).
   int get totalSavedSubstitutionCount {
     final uniqueKeys = <String>{
       ..._favoriteSubstitutionKeys,
@@ -67,12 +134,23 @@ class SavedProvider extends ChangeNotifier {
 
   Future<void> toggleFavorite(String ingredientId) async {
     final updated = Set<String>.from(_favoriteIds);
-    if (!updated.remove(ingredientId)) {
-      updated.add(ingredientId);
+    final added = updated.add(ingredientId);
+    if (!added) {
+      updated.remove(ingredientId);
     }
     _favoriteIds = updated;
     notifyListeners();
-    await _storage.saveFavoriteIds(updated);
+
+    final db = _database;
+    if (db != null) {
+      await db.setFavoriteItem(
+        itemKey: ingredientId,
+        itemType: 'ingredient',
+        isFavorite: added,
+      );
+    } else {
+      await _storage.saveFavoriteIds(updated);
+    }
   }
 
   Future<bool> toggleFavoriteSubstitution({
@@ -87,7 +165,17 @@ class SavedProvider extends ChangeNotifier {
     }
     _favoriteSubstitutionKeys = updated;
     notifyListeners();
-    await _storage.saveFavoriteSubstitutionKeys(updated);
+
+    final db = _database;
+    if (db != null) {
+      await db.setFavoriteItem(
+        itemKey: key,
+        itemType: 'substitution',
+        isFavorite: added,
+      );
+    } else {
+      await _storage.saveFavoriteSubstitutionKeys(updated);
+    }
     return added;
   }
 
@@ -161,10 +249,27 @@ class SavedProvider extends ChangeNotifier {
         ..._favoriteSubstitutionKeys,
         for (final item in createdItems) item.compositeKey,
       };
-      await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
     }
     notifyListeners();
-    await _storage.saveCustomSubstitutions(_customSubstitutions);
+
+    final db = _database;
+    if (db != null) {
+      for (final item in createdItems) {
+        await db.upsertCustomSubstitution(item, isFavorite: markAsFavorite);
+        if (markAsFavorite) {
+          await db.setFavoriteItem(
+            itemKey: item.compositeKey,
+            itemType: 'substitution',
+            isFavorite: true,
+          );
+        }
+      }
+    } else {
+      if (markAsFavorite) {
+        await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
+      }
+      await _storage.saveCustomSubstitutions(_customSubstitutions);
+    }
     return createdItems;
   }
 
@@ -193,14 +298,31 @@ class SavedProvider extends ChangeNotifier {
   }
 
   Future<void> removeCustomSubstitution(String compositeKey) async {
+    final parts = compositeKey.split('::');
     _customSubstitutions = _customSubstitutions
         .where((item) => item.compositeKey != compositeKey)
         .toList();
-    if (_favoriteSubstitutionKeys.remove(compositeKey)) {
-      await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
-    }
+    final removedFavorite = _favoriteSubstitutionKeys.remove(compositeKey);
     notifyListeners();
-    await _storage.saveCustomSubstitutions(_customSubstitutions);
+
+    final db = _database;
+    if (db != null) {
+      if (parts.length == 2) {
+        await db.deleteCustomSubstitution(parts[1]);
+      }
+      if (removedFavorite) {
+        await db.setFavoriteItem(
+          itemKey: compositeKey,
+          itemType: 'substitution',
+          isFavorite: false,
+        );
+      }
+    } else {
+      if (removedFavorite) {
+        await _storage.saveFavoriteSubstitutionKeys(_favoriteSubstitutionKeys);
+      }
+      await _storage.saveCustomSubstitutions(_customSubstitutions);
+    }
   }
 
   Future<OriginalIngredientEntry> addOriginalIngredient({
@@ -222,7 +344,13 @@ class SavedProvider extends ChangeNotifier {
 
     _originalIngredients = [entry, ..._originalIngredients];
     notifyListeners();
-    await _storage.saveOriginalIngredients(_originalIngredients);
+
+    final db = _database;
+    if (db != null) {
+      await db.insertOriginalIngredient(entry);
+    } else {
+      await _storage.saveOriginalIngredients(_originalIngredients);
+    }
     return entry;
   }
 
@@ -231,7 +359,13 @@ class SavedProvider extends ChangeNotifier {
         .where((item) => item.id != id)
         .toList();
     notifyListeners();
-    await _storage.saveOriginalIngredients(_originalIngredients);
+
+    final db = _database;
+    if (db != null) {
+      await db.deleteOriginalIngredient(id);
+    } else {
+      await _storage.saveOriginalIngredients(_originalIngredients);
+    }
   }
 
   List<CookingNote> notesForIngredient(String ingredientId, String name) {
@@ -284,14 +418,26 @@ class SavedProvider extends ChangeNotifier {
       ..._cookingNotes.where((item) => item.id != note.id),
     ];
     notifyListeners();
-    await _storage.saveCookingNotes(_cookingNotes);
+
+    final db = _database;
+    if (db != null) {
+      await db.upsertCookingNote(note);
+    } else {
+      await _storage.saveCookingNotes(_cookingNotes);
+    }
     return note;
   }
 
   Future<void> deleteCookingNote(String id) async {
     _cookingNotes = _cookingNotes.where((item) => item.id != id).toList();
     notifyListeners();
-    await _storage.saveCookingNotes(_cookingNotes);
+
+    final db = _database;
+    if (db != null) {
+      await db.deleteCookingNote(id);
+    } else {
+      await _storage.saveCookingNotes(_cookingNotes);
+    }
   }
 
   Future<SubstitutionCardRecord> saveSubstitutionCard({
@@ -348,20 +494,33 @@ class SavedProvider extends ChangeNotifier {
       ..._substitutionCards.where((item) => item.id != record.id),
     ];
     notifyListeners();
-    await _storage.saveSubstitutionCards(_substitutionCards);
+
+    final db = _database;
+    if (db != null) {
+      await db.upsertSubstitutionCard(record);
+    } else {
+      await _storage.saveSubstitutionCards(_substitutionCards);
+    }
     return record;
   }
 
   Future<void> toggleCardFavorite(String id) async {
-    _substitutionCards = _substitutionCards
-        .map(
-          (card) => card.id == id
-              ? card.copyWith(isFavorite: !card.isFavorite)
-              : card,
-        )
-        .toList();
+    bool newStatus = false;
+    _substitutionCards = _substitutionCards.map((card) {
+      if (card.id == id) {
+        newStatus = !card.isFavorite;
+        return card.copyWith(isFavorite: newStatus);
+      }
+      return card;
+    }).toList();
     notifyListeners();
-    await _storage.saveSubstitutionCards(_substitutionCards);
+
+    final db = _database;
+    if (db != null) {
+      await db.setCardFavorite(id, newStatus);
+    } else {
+      await _storage.saveSubstitutionCards(_substitutionCards);
+    }
   }
 
   Future<void> deleteSubstitutionCard(String id) async {
@@ -369,7 +528,13 @@ class SavedProvider extends ChangeNotifier {
         .where((card) => card.id != id)
         .toList();
     notifyListeners();
-    await _storage.saveSubstitutionCards(_substitutionCards);
+
+    final db = _database;
+    if (db != null) {
+      await db.deleteSubstitutionCard(id);
+    } else {
+      await _storage.saveSubstitutionCards(_substitutionCards);
+    }
   }
 
   /// Searches saved substitution cards with priority given to original
