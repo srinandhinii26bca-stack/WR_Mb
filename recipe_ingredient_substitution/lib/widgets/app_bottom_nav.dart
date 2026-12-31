@@ -24,6 +24,8 @@ class AppBottomNav extends StatelessWidget {
       child: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        animationDuration: const Duration(milliseconds: 280),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -31,14 +33,15 @@ class AppBottomNav extends StatelessWidget {
             label: AppStrings.navHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.search_outlined),
-            selectedIcon: Icon(Icons.search_rounded),
-            label: AppStrings.navSearch,
+            icon: Icon(Icons.swap_horiz_outlined),
+            selectedIcon: Icon(Icons.swap_horiz_rounded),
+            label: AppStrings.navMySubstitutions,
+            tooltip: AppStrings.mySubstitutionsTitle,
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_border_rounded),
-            selectedIcon: Icon(Icons.bookmark_rounded),
-            label: AppStrings.navSaved,
+            icon: Icon(Icons.favorite_outline_rounded),
+            selectedIcon: Icon(Icons.favorite_rounded),
+            label: AppStrings.navFavourites,
           ),
           NavigationDestination(
             icon: Icon(Icons.tune_outlined),

@@ -6,8 +6,8 @@ import 'core/theme/app_theme.dart';
 import 'providers/app_settings_provider.dart';
 import 'routes/app_routes.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/my_substitutions/my_substitutions_screen.dart';
 import 'screens/saved/saved_screen.dart';
-import 'screens/search/search_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'widgets/app_bottom_nav.dart';
 
@@ -38,23 +38,58 @@ class _AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<_AppShell> {
+  static const Duration _pageTransitionDuration = Duration(milliseconds: 280);
+
+  late final PageController _pageController;
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final screens = <Widget>[
-      HomeScreen(onOpenSearch: () => setState(() => _selectedIndex = 1)),
-      const SearchScreen(),
-      const SavedScreen(),
-      const SettingsScreen(),
-    ];
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _selectedIndex);
+  }
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goToTab(int index) {
+    if (index == _selectedIndex) return;
+    setState(() => _selectedIndex = index);
+    _pageController.animateToPage(
+      index,
+      duration: _pageTransitionDuration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: screens),
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (index) {
+          if (_selectedIndex != index) {
+            setState(() => _selectedIndex = index);
+          }
+        },
+        children: [
+          HomeScreen(
+            key: const PageStorageKey<String>('home_tab'),
+            onOpenSearch: () => _goToTab(1),
+          ),
+          const MySubstitutionsScreen(
+            key: PageStorageKey<String>('my_substitutions_tab'),
+          ),
+          const SavedScreen(key: PageStorageKey<String>('favourites_tab')),
+          const SettingsScreen(key: PageStorageKey<String>('settings_tab')),
+        ],
+      ),
       bottomNavigationBar: AppBottomNav(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        onDestinationSelected: _goToTab,
       ),
     );
   }

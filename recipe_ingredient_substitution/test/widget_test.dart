@@ -75,9 +75,13 @@ void main() {
         find.widgetWithText(TextFormField, 'Replacement ratio'),
         '1 cup chilled coconut cream',
       );
-      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await tester.dragUntilVisible(
+        find.text('Save Substitution'),
+        find.byType(ListView).last,
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Save Substitution'));
+      await tester.tap(find.text('Save Substitution'));
       await tester.pumpAndSettle();
 
       // Unique count should be 1 (not double-counted as 2)
@@ -86,12 +90,13 @@ void main() {
       expect(find.text('Heavy Cream'), findsWidgets);
       expect(find.text('Coconut Cream'), findsWidgets);
 
-      // Check tab navigation
-      await tester.tap(find.text('Search'));
+      // Check smooth bottom navigation across all 4 sections
+      await tester.tap(find.text('My Subs'));
       await tester.pumpAndSettle();
-      expect(find.text('Search Ingredients'), findsOneWidget);
+      expect(find.text('My Substitutions'), findsOneWidget);
+      expect(find.text('My Custom (1)'), findsOneWidget);
 
-      await tester.tap(find.text('Saved'));
+      await tester.tap(find.text('Favourites'));
       await tester.pumpAndSettle();
       expect(find.text('Favourites (1)'), findsOneWidget);
       expect(find.text('Recent (0)'), findsOneWidget);

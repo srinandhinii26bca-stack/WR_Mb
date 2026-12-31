@@ -41,7 +41,7 @@ class _SavedScreenState extends State<SavedScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.savedTitle),
+        title: const Text(AppStrings.favouritesTitle),
         actions: [
           if (_activeTab == _SavedTab.history && history.isNotEmpty)
             TextButton(

@@ -14,23 +14,53 @@ abstract final class AppRoutes {
       case ingredientDetail:
         final ingredient = settings.arguments;
         if (ingredient is Ingredient) {
-          return MaterialPageRoute<void>(
-            builder: (_) => IngredientDetailScreen(ingredient: ingredient),
+          return _buildSmoothRoute<void>(
+            page: IngredientDetailScreen(ingredient: ingredient),
             settings: settings,
           );
         }
-        return MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(
+        return _buildSmoothRoute<void>(
+          page: const Scaffold(
             body: Center(child: Text('Ingredient not found.')),
           ),
+          settings: settings,
         );
       case addSubstitution:
-        return MaterialPageRoute<bool>(
-          builder: (_) => const AddSubstitutionScreen(),
+        return _buildSmoothRoute<bool>(
+          page: const AddSubstitutionScreen(),
           settings: settings,
         );
       default:
         return null;
     }
+  }
+
+  static Route<T> _buildSmoothRoute<T>({
+    required Widget page,
+    required RouteSettings settings,
+  }) {
+    return PageRouteBuilder<T>(
+      settings: settings,
+      transitionDuration: const Duration(milliseconds: 260),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.05, 0),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
   }
 }
