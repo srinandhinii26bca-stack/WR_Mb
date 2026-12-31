@@ -17,12 +17,14 @@ class StructuredSubstitutionCard extends StatelessWidget {
     required this.onToggleFavorite,
     required this.onEdit,
     required this.onDelete,
+    this.onTap,
   });
 
   final SubstitutionCardRecord card;
   final VoidCallback onToggleFavorite;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +35,11 @@ class StructuredSubstitutionCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           // Section 1: Original Ingredient
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -305,6 +309,7 @@ class StructuredSubstitutionCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

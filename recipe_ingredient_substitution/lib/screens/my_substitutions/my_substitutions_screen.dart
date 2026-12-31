@@ -275,6 +275,10 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                           final card = savedCards[index];
                           return StructuredSubstitutionCard(
                             card: card,
+                            onTap: () => Navigator.of(context).pushNamed(
+                              AppRoutes.substitutionCardDetail,
+                              arguments: card,
+                            ),
                             onToggleFavorite: () =>
                                 savedProvider.toggleCardFavorite(card.id),
                             onEdit: () => Navigator.of(context).pushNamed(

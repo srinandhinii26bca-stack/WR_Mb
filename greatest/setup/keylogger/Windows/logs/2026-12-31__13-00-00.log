@@ -1,1 +1,6 @@
-_saved_substitution_card.[BACKSPACE]_,[BACKSPACE]._[LSHIFT]Display_the_original_ind[BACKSPACE]gredient,_available_replacements,quantities,cooking_ni[BACKSPACE]otes_and_date_o
+_saved_substitution_card.[BACKSPACE]_,[BACKSPACE]._[LSHIFT]Display_the_original_ind[BACKSPACE]gredient,_available_replacements,quantities,cooking_ni[BACKSPACE]otes_and_date_of_creationgit_add
+git_add_.
+git_commit_-m_[RSHIFT]'[LSHIFT]Substitution_[LSHIFT]Details[RSHIFT]'
+git_push
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Ingredient_[LSHIFT]E[BACKSPACE][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Search_[LSHIFT]Functionality[RSHIFT]
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Implement_a_search_feature_that_allows_users_to_search_for_an_original_ingredient_

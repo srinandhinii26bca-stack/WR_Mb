@@ -126,6 +126,22 @@ void main() {
       expect(find.text('Sour Cream'), findsOneWidget);
       expect(find.text('Greek Yogurt'), findsOneWidget);
       expect(find.text('Cottage Cheese'), findsOneWidget);
+
+      // Tap card to open full Substitution Details view
+      await tester.tap(find.text('Sour Cream'));
+      await tester.pumpAndSettle();
+      expect(find.text('Substitution Details'), findsOneWidget);
+      expect(find.text('Available Replacements'), findsOneWidget);
+      expect(find.textContaining('Created on '), findsOneWidget);
+      expect(find.text('Greek Yogurt'), findsOneWidget);
+      expect(find.text('Cottage Cheese'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Slightly tangier and creamier.'),
+        find.byType(ListView).last,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Slightly tangier and creamier.'), findsOneWidget);
     },
   );
 }
