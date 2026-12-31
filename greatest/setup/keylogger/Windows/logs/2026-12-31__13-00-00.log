@@ -12,3 +12,6 @@ git_commit_-m_[RSHIFT]'_[LSHIFT]Search_by_[LSHIFT][LSHIFT][LSHIFT][LSHIFT]Substi
 git_push
 [LSHIFT]Edit_[LSHIFT]Substitution_[LSHIFT]Cards[RSHIFT]
 [LSHIFT]Allo_[BACKSPACE]w_users_to_edit_existing_substitution_cards,_incluf[BACKSPACE]ding_original_ingredient_names,subst[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]_substitue[BACKSPACE]te_ingredients,_quantities_and_cooking_notesgit_add_.
+
+git_commit_-m_[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT]'[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Edit_[LSHIFT]Substitution_[LSHIFT]Cr[BACKSPACE]ards[RSHIFT]'
+git_push

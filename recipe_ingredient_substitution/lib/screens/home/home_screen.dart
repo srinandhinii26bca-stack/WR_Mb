@@ -294,8 +294,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 AppRoutes.saveSubstitutionCard,
                                 arguments: card,
                               ),
-                              onDelete: () =>
-                                  savedProvider.deleteSubstitutionCard(card.id),
+                              onDelete: () => confirmAndDeleteSubstitutionCard(
+                                context,
+                                card,
+                              ),
                             ),
                           ),
                         const SizedBox(height: AppSpacing.md),
@@ -372,7 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             arguments: card,
                           ),
                           onDelete: () =>
-                              savedProvider.deleteSubstitutionCard(card.id),
+                              confirmAndDeleteSubstitutionCard(context, card),
                         ),
                       ),
                   ],

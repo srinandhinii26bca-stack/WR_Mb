@@ -21,32 +21,8 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
     BuildContext context,
     SubstitutionCardRecord card,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete substitution card?'),
-        content: Text(
-          'This will permanently remove the saved card for ${card.originalName}.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      await context.read<SavedProvider>().deleteSubstitutionCard(card.id);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted card for ${card.originalName}.')),
-      );
+    final deleted = await confirmAndDeleteSubstitutionCard(context, card);
+    if (deleted && context.mounted) {
       Navigator.of(context).pop();
     }
   }

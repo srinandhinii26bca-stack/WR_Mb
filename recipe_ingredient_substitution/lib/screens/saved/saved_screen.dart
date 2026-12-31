@@ -145,8 +145,11 @@ class _SavedScreenState extends State<SavedScreen> {
                                     AppRoutes.saveSubstitutionCard,
                                     arguments: card,
                                   ),
-                                  onDelete: () => savedProvider
-                                      .deleteSubstitutionCard(card.id),
+                                  onDelete: () =>
+                                      confirmAndDeleteSubstitutionCard(
+                                        context,
+                                        card,
+                                      ),
                                 ),
                               ),
                             const SizedBox(height: AppSpacing.md),

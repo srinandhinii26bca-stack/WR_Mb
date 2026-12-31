@@ -377,8 +377,11 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                                     AppRoutes.saveSubstitutionCard,
                                     arguments: card,
                                   ),
-                                  onDelete: () => savedProvider
-                                      .deleteSubstitutionCard(card.id),
+                                  onDelete: () =>
+                                      confirmAndDeleteSubstitutionCard(
+                                        context,
+                                        card,
+                                      ),
                                 ),
                               ),
                             if (filteredIngredients.isNotEmpty) ...[
@@ -454,19 +457,8 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                               AppRoutes.saveSubstitutionCard,
                               arguments: card,
                             ),
-                            onDelete: () async {
-                              await savedProvider.deleteSubstitutionCard(
-                                card.id,
-                              );
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Deleted card for ${card.originalName}.',
-                                  ),
-                                ),
-                              );
-                            },
+                            onDelete: () =>
+                                confirmAndDeleteSubstitutionCard(context, card),
                           );
                         },
                       ),

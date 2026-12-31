@@ -67,6 +67,7 @@ class _SaveSubstitutionCardScreenState
   late final TextEditingController _textureController;
   late final TextEditingController _observationsController;
 
+  late final List<String> _availableCategories;
   late String _selectedCategory;
   int? _rating;
   bool _isFavorite = false;
@@ -87,10 +88,12 @@ class _SaveSubstitutionCardScreenState
     _originalQuantityController = TextEditingController(
       text: existing?.originalQuantity ?? '',
     )..addListener(_markDirty);
-    _selectedCategory =
-        (existing != null && _categories.contains(existing.category))
-        ? existing.category
-        : _categories.first;
+    _availableCategories = [
+      ..._categories,
+      if (existing != null && !_categories.contains(existing.category))
+        existing.category,
+    ];
+    _selectedCategory = existing?.category ?? _categories.first;
 
     if (existing != null && existing.substitutes.isNotEmpty) {
       _substituteGroups = [
@@ -341,7 +344,7 @@ class _SaveSubstitutionCardScreenState
                         prefixIcon: Icon(Icons.category_outlined),
                       ),
                       items: [
-                        for (final category in _categories)
+                        for (final category in _availableCategories)
                           DropdownMenuItem(
                             value: category,
                             child: Row(
