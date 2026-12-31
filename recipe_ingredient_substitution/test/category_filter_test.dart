@@ -89,8 +89,15 @@ void main() {
     await tester.tap(find.text('Cards (2)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Heavy Cream'), findsOneWidget);
+    // Verify both cards are available (newest first: White Sugar above Heavy Cream)
     expect(find.text('White Sugar'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Heavy Cream'),
+      find.byType(ListView).last,
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Heavy Cream'), findsOneWidget);
 
     // Filter to Dairy Products
     await tester.tap(find.widgetWithText(ChoiceChip, 'Dairy Products'));
@@ -99,7 +106,7 @@ void main() {
     expect(find.text('White Sugar'), findsNothing);
 
     // Scroll horizontal category bar to Sweeteners and filter
-    final categoryBarList = find.byType(ListView).at(1);
+    final categoryBarList = find.byType(ListView).first;
     await tester.dragUntilVisible(
       find.widgetWithText(ChoiceChip, 'Sweeteners'),
       categoryBarList,
@@ -114,7 +121,13 @@ void main() {
     // Reset filter shows all cards again
     await tester.tap(find.text('Reset filters'));
     await tester.pumpAndSettle();
-    expect(find.text('Heavy Cream'), findsOneWidget);
     expect(find.text('White Sugar'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Heavy Cream'),
+      find.byType(ListView).last,
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Heavy Cream'), findsOneWidget);
   });
 }

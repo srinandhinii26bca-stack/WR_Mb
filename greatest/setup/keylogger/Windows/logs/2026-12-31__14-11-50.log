@@ -47,4 +47,6 @@ allow_users_to_filter_substitution_card_by_category[LCONTROL][LCONTROL][LCONTROL
 git_commit_-m_[RSHIFT]'crud_operations[RSHIFT]'
 git_push
 [LCONTROL]z
-[CAPSLOCK]
+[CAPSLOCK]GIT_ADD_.
+[CAPSLOCK]git_add_.
+git_commit_-m_[RSHIFT]'categories[RSHIFT]'
