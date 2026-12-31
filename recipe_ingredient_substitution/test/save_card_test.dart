@@ -142,6 +142,27 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Slightly tangier and creamier.'), findsOneWidget);
+
+      // Go back to Home and test instant search by original ingredient
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.fling(
+        find.byType(ListView).first,
+        const Offset(0, 1200),
+        2000,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, 'sour');
+      await tester.pumpAndSettle();
+      expect(find.text('Saved Substitute Cards'), findsOneWidget);
+      expect(find.text('Sour Cream'), findsOneWidget);
+      expect(find.text('Greek Yogurt'), findsOneWidget);
+
+      // Clear search restores dashboard
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Total Saved Substitutions'), findsOneWidget);
     },
   );
 }

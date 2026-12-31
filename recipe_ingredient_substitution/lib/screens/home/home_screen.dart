@@ -21,11 +21,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  String _liveQuery = '';
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() => _liveQuery = value);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _liveQuery = '');
   }
 
   void _submitSearch(String value) {
@@ -65,6 +75,22 @@ class _HomeScreenState extends State<HomeScreen> {
     final favoritesCount = savedProvider.favoriteSubstitutionKeys.length;
     final customCount = savedProvider.customSubstitutions.length;
 
+    final trimmedQuery = _liveQuery.trim();
+    final isSearching = trimmedQuery.isNotEmpty;
+    final matchedCards = isSearching
+        ? savedProvider.searchSubstitutionCards(trimmedQuery)
+        : const [];
+    final matchedIngredients = isSearching
+        ? substitutionProvider.ingredients.where((ingredient) {
+            final q = trimmedQuery.toLowerCase();
+            return ingredient.name.toLowerCase().contains(q) ||
+                ingredient.category.toLowerCase().contains(q) ||
+                ingredient.substitutions.any(
+                  (sub) => sub.name.toLowerCase().contains(q),
+                );
+          }).toList()
+        : const [];
+
     return Scaffold(
       body: SafeArea(
         child: substitutionProvider.isLoading
@@ -99,18 +125,94 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   AppSearchBar(
                     controller: _searchController,
+                    onChanged: _onSearchChanged,
                     onSubmitted: _submitSearch,
-                    trailingAction: IconButton(
-                      tooltip: 'Search ingredients',
-                      icon: Icon(
-                        Icons.arrow_forward_rounded,
-                        color: colorScheme.primary,
-                      ),
-                      onPressed: () => _submitSearch(_searchController.text),
-                    ),
+                    onClear: _clearSearch,
+                    trailingAction: isSearching
+                        ? IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: _clearSearch,
+                          )
+                        : IconButton(
+                            tooltip: 'Browse all substitutions',
+                            icon: Icon(
+                              Icons.arrow_forward_rounded,
+                              color: colorScheme.primary,
+                            ),
+                            onPressed: () =>
+                                _submitSearch(_searchController.text),
+                          ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _SavedSummaryBanner(
+                  if (isSearching) ...[
+                    if (matchedCards.isEmpty && matchedIngredients.isEmpty)
+                      EmptyStateView(
+                        icon: Icons.search_off_rounded,
+                        title: 'No matches for "$trimmedQuery"',
+                        subtitle:
+                            'No saved substitute cards or guide entries matched this ingredient.',
+                        actionLabel: 'Save Substitution Card',
+                        onAction: _openSaveSubstitutionCard,
+                      )
+                    else ...[
+                      if (matchedCards.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Saved Substitute Cards',
+                          subtitle:
+                              'Instant matches for "$trimmedQuery" ranked by original ingredient.',
+                          count: matchedCards.length,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        for (final card in matchedCards)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: StructuredSubstitutionCard(
+                              card: card,
+                              onTap: () => Navigator.of(context).pushNamed(
+                                AppRoutes.substitutionCardDetail,
+                                arguments: card,
+                              ),
+                              onToggleFavorite: () =>
+                                  savedProvider.toggleCardFavorite(card.id),
+                              onEdit: () => Navigator.of(context).pushNamed(
+                                AppRoutes.saveSubstitutionCard,
+                                arguments: card,
+                              ),
+                              onDelete: () =>
+                                  savedProvider.deleteSubstitutionCard(card.id),
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      if (matchedIngredients.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Ingredient Guides',
+                          count: matchedIngredients.length,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        for (final ingredient in matchedIngredients)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: IngredientCard(
+                              ingredient: ingredient,
+                              isFavorite: savedProvider.isFavorite(
+                                ingredient.id,
+                              ),
+                              onTap: () => Navigator.of(context).pushNamed(
+                                AppRoutes.ingredientDetail,
+                                arguments: ingredient,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ] else ...[
+                    _SavedSummaryBanner(
                     totalSaved: totalSaved,
                     favoritesCount: favoritesCount,
                     customCount: customCount,
@@ -362,6 +464,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               savedProvider.deleteCookingNote(note.id),
                         ),
                       ),
+                  ],
                 ],
               ),
       ),

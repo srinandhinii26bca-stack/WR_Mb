@@ -61,18 +61,10 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
         item.substitution.dietaryTags.contains,
       );
     }).toList();
-    final savedCards = savedProvider.substitutionCards.where((card) {
-      final matchesQuery =
-          query.isEmpty ||
-          card.originalName.toLowerCase().contains(query) ||
-          card.category.toLowerCase().contains(query) ||
-          card.substitutes.any((s) => s.name.toLowerCase().contains(query));
-      if (!matchesQuery) return false;
-      if (substitutionProvider.activeFilters.isEmpty) return true;
-      return substitutionProvider.activeFilters.every(
-        card.dietaryTags.contains,
-      );
-    }).toList();
+    final savedCards = savedProvider.searchSubstitutionCards(
+      query,
+      dietaryFilters: substitutionProvider.activeFilters,
+    );
 
     final hasFilters =
         query.isNotEmpty || substitutionProvider.activeFilters.isNotEmpty;
@@ -201,7 +193,7 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
           Expanded(
             child: switch (_activeTab) {
               _MySubsTab.all =>
-                filteredIngredients.isEmpty
+                (filteredIngredients.isEmpty && savedCards.isEmpty)
                     ? EmptyStateView(
                         icon: Icons.search_off_rounded,
                         title: 'No matching ingredients',
@@ -217,27 +209,67 @@ class _MySubstitutionsScreenState extends State<MySubstitutionsScreen> {
                               }
                             : _openAddSubstitution,
                       )
-                    : ListView.separated(
+                    : ListView(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,
                           AppSpacing.md,
                           AppSpacing.xl,
                         ),
-                        itemCount: filteredIngredients.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) {
-                          final ingredient = filteredIngredients[index];
-                          return IngredientCard(
-                            ingredient: ingredient,
-                            isFavorite: savedProvider.isFavorite(ingredient.id),
-                            onTap: () => Navigator.of(context).pushNamed(
-                              AppRoutes.ingredientDetail,
-                              arguments: ingredient,
+                        children: [
+                          if (hasFilters && savedCards.isNotEmpty) ...[
+                            SectionHeader(
+                              title: 'Matching Saved Cards',
+                              count: savedCards.length,
                             ),
-                          );
-                        },
+                            const SizedBox(height: AppSpacing.xs),
+                            for (final card in savedCards)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: StructuredSubstitutionCard(
+                                  card: card,
+                                  onTap: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.substitutionCardDetail,
+                                    arguments: card,
+                                  ),
+                                  onToggleFavorite: () =>
+                                      savedProvider.toggleCardFavorite(card.id),
+                                  onEdit: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.saveSubstitutionCard,
+                                    arguments: card,
+                                  ),
+                                  onDelete: () => savedProvider
+                                      .deleteSubstitutionCard(card.id),
+                                ),
+                              ),
+                            if (filteredIngredients.isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              SectionHeader(
+                                title: 'Ingredient Guides',
+                                count: filteredIngredients.length,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                            ],
+                          ],
+                          for (final ingredient in filteredIngredients)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
+                              child: IngredientCard(
+                                ingredient: ingredient,
+                                isFavorite: savedProvider.isFavorite(
+                                  ingredient.id,
+                                ),
+                                onTap: () => Navigator.of(context).pushNamed(
+                                  AppRoutes.ingredientDetail,
+                                  arguments: ingredient,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
               _MySubsTab.cards =>
                 savedCards.isEmpty

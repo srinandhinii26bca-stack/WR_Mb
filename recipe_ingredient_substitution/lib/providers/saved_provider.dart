@@ -371,6 +371,46 @@ class SavedProvider extends ChangeNotifier {
     await _storage.saveSubstitutionCards(_substitutionCards);
   }
 
+  /// Searches saved substitution cards with priority given to original
+  /// ingredient matches (exact -> prefix -> substring -> substitute/category).
+  List<SubstitutionCardRecord> searchSubstitutionCards(
+    String rawQuery, {
+    Set<DietaryTag> dietaryFilters = const {},
+  }) {
+    final query = rawQuery.trim().toLowerCase();
+
+    final matches = _substitutionCards.where((card) {
+      if (dietaryFilters.isNotEmpty &&
+          !dietaryFilters.every(card.dietaryTags.contains)) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return card.originalName.toLowerCase().contains(query) ||
+          card.category.toLowerCase().contains(query) ||
+          card.substitutes.any((s) => s.name.toLowerCase().contains(query));
+    }).toList();
+
+    if (query.isEmpty) return matches;
+
+    int rank(SubstitutionCardRecord card) {
+      final original = card.originalName.toLowerCase();
+      if (original == query) return 0;
+      if (original.startsWith(query)) return 1;
+      if (original.contains(query)) return 2;
+      if (card.substitutes.any((s) => s.name.toLowerCase().startsWith(query))) {
+        return 3;
+      }
+      return 4;
+    }
+
+    matches.sort((a, b) {
+      final scoreDiff = rank(a).compareTo(rank(b));
+      if (scoreDiff != 0) return scoreDiff;
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
+    return matches;
+  }
+
   Future<void> recordView({
     required String ingredientId,
     required String ingredientName,

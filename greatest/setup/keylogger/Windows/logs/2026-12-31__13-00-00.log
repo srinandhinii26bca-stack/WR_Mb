@@ -3,4 +3,8 @@ git_add_.
 git_commit_-m_[RSHIFT]'[LSHIFT]Substitution_[LSHIFT]Details[RSHIFT]'
 git_push
 [LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Ingredient_[LSHIFT]E[BACKSPACE][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Search_[LSHIFT]Functionality[RSHIFT]
-[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Implement_a_search_feature_that_allows_users_to_search_for_an_original_ingredient_
+[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Implement_a_search_feature_that_allows_users_to_search_for_an_original_ingredient_and_instantly_retrieve_its_saved_substitute_cardsgit_add_.git_add_.
+git_commit_-m_[RSHIFT][RSHIFT]'[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]Ingredient_[LSHIFT]Search_[RSHIFT]'
+git_push
+[LSHIFT]Search_by_[LSHIFT]Substitute_[LSHIFT]Ingredient[RSHIFT]
+[LSHIFT]Allow_users_to_search_using_asu_substitute_ingredient_and_identify_which_original_ingredients_it_can_replace
