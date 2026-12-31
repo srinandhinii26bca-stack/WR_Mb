@@ -486,8 +486,13 @@ class _SaveSubstitutionCardScreenState
                               controller:
                                   _substituteGroups[i].quantityController,
                               labelText: 'Replacement quantity (optional)',
-                              hintText: 'e.g., 1 cup milk + 1 tbsp lemon juice',
+                              hintText: 'e.g., 1 cup, 2 tbsp, 3 tsp, 150 g',
                               prefixIcon: Icons.scale_outlined,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            QuantityUnitChips(
+                              controller:
+                                  _substituteGroups[i].quantityController,
                             ),
                           ],
                         ),

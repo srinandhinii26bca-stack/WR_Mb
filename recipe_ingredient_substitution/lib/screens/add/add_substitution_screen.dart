@@ -268,8 +268,12 @@ class _AddSubstitutionScreenState extends State<AddSubstitutionScreen> {
                           AppTextField(
                             controller: _substituteFields[i].quantityController,
                             labelText: 'Replacement quantity (optional)',
-                            hintText: 'e.g., 1 cup, 3/4 cup + 1/4 cup water',
+                            hintText: 'e.g., 1 cup, 2 tbsp, 3 tsp, 150 g',
                             prefixIcon: Icons.scale_outlined,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          QuantityUnitChips(
+                            controller: _substituteFields[i].quantityController,
                           ),
                         ],
                       ),

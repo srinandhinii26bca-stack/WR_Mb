@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/quantity_converter.dart';
 import '../../core/utils/ratio_formatter.dart';
 import '../../models/substitution_card_record.dart';
 import '../../providers/saved_provider.dart';
@@ -10,12 +11,81 @@ import '../../routes/app_routes.dart';
 import '../../widgets/widgets.dart';
 
 /// Full detail view for a saved [SubstitutionCardRecord], displaying the
-/// original ingredient, available replacements and quantities, cooking notes,
-/// and creation date.
-class SubstitutionCardDetailScreen extends StatelessWidget {
+/// original ingredient, interactive kitchen quantity converter, available
+/// replacements with scaled quantities, cooking notes, and creation date.
+class SubstitutionCardDetailScreen extends StatefulWidget {
   const SubstitutionCardDetailScreen({super.key, required this.initialCard});
 
   final SubstitutionCardRecord initialCard;
+
+  @override
+  State<SubstitutionCardDetailScreen> createState() =>
+      _SubstitutionCardDetailScreenState();
+}
+
+class _SubstitutionCardDetailScreenState
+    extends State<SubstitutionCardDetailScreen> {
+  static const List<double> _quickScales = [0.5, 1.0, 2.0, 3.0];
+
+  late double _baseAmount;
+  late KitchenUnit _baseUnit;
+  late double _targetAmount;
+  late KitchenUnit _targetUnit;
+  final Map<int, KitchenUnit> _optionUnitOverrides = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _syncBaseFromCard(widget.initialCard);
+  }
+
+  void _syncBaseFromCard(SubstitutionCardRecord card) {
+    final parsed = card.hasOriginalQuantity
+        ? QuantityConverter.parseQuantity(card.originalQuantity!)
+        : null;
+    _baseAmount = parsed?.amount ?? 1.0;
+    _baseUnit = parsed?.unit ?? KitchenUnit.cup;
+    _targetAmount = _baseAmount;
+    _targetUnit = _baseUnit;
+  }
+
+  double get _scaleFactor {
+    final baseMl = _baseAmount * _baseUnit.mlEquivalent;
+    if (baseMl <= 0) return 1.0;
+    final targetMl = _targetAmount * _targetUnit.mlEquivalent;
+    return targetMl / baseMl;
+  }
+
+  void _resetConverter() {
+    setState(() {
+      _targetAmount = _baseAmount;
+      _targetUnit = _baseUnit;
+      _optionUnitOverrides.clear();
+    });
+  }
+
+  void _stepAmount(double delta) {
+    setState(() {
+      final step = switch (_targetUnit) {
+        KitchenUnit.gram || KitchenUnit.ml => 15.0,
+        KitchenUnit.cup => 0.25,
+        _ => 0.5,
+      };
+      final next = _targetAmount + (delta * step);
+      _targetAmount = next < step ? step : next;
+    });
+  }
+
+  void _switchTargetUnit(KitchenUnit newUnit) {
+    setState(() {
+      _targetAmount = QuantityConverter.convert(
+        amount: _targetAmount,
+        from: _targetUnit,
+        to: newUnit,
+      );
+      _targetUnit = newUnit;
+    });
+  }
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -34,9 +104,9 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final savedProvider = context.watch<SavedProvider>();
 
-    SubstitutionCardRecord card = initialCard;
+    SubstitutionCardRecord card = widget.initialCard;
     for (final item in savedProvider.substitutionCards) {
-      if (item.id == initialCard.id) {
+      if (item.id == widget.initialCard.id) {
         card = item;
         break;
       }
@@ -48,6 +118,12 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
         : 'As needed';
     final wasUpdated =
         card.updatedAt.difference(card.createdAt).inSeconds.abs() >= 60;
+    final scaleFactor = _scaleFactor;
+    final isScaled = (scaleFactor - 1.0).abs() >= 0.01;
+    final equivalents = QuantityConverter.commonEquivalents(
+      ParsedQuantity(amount: _targetAmount, unit: _targetUnit),
+    );
+    final targetDisplay = _targetUnit.formatWithAmount(_targetAmount);
 
     return Scaffold(
       appBar: AppBar(
@@ -213,79 +289,135 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
 
-          // Available Replacements & Quantities
-          SectionHeader(
-            title: 'Available Replacements',
+          // Interactive Kitchen Quantity Converter
+          InfoSectionCard(
+            title: 'Quantity Converter',
             subtitle:
-                'Compare each substitute option and replacement quantity.',
-            count: card.substitutes.length,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < card.substitutes.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
-                child: Padding(
-                  padding: AppSpacing.cardPadding,
+                'Scale your recipe and convert between teaspoons, tablespoons, cups, grams, and ml.',
+            icon: Icons.calculate_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconButton.outlined(
+                      tooltip: 'Decrease quantity',
+                      onPressed: () => _stepAmount(-1),
+                      icon: const Icon(Icons.remove_rounded),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          targetDisplay,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton.outlined(
+                      tooltip: 'Increase quantity',
+                      onPressed: () => _stepAmount(1),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DropdownButtonFormField<KitchenUnit>(
+                  initialValue: _targetUnit,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Convert unit',
+                    prefixIcon: Icon(Icons.straighten_rounded),
+                  ),
+                  items: [
+                    for (final unit in KitchenUnit.values)
+                      DropdownMenuItem(
+                        value: unit,
+                        child: Text('${unit.label} (${unit.symbol})'),
+                      ),
+                  ],
+                  onChanged: (unit) {
+                    if (unit != null) _switchTargetUnit(unit);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final scale in _quickScales)
+                      ChoiceChip(
+                        label: Text(
+                          '${QuantityConverter.formatAmount(scale)}×',
+                        ),
+                        selected: (scaleFactor - scale).abs() < 0.02,
+                        onSelected: (_) => setState(() {
+                          _targetAmount = QuantityConverter.convert(
+                            amount: _baseAmount * scale,
+                            from: _baseUnit,
+                            to: _targetUnit,
+                          );
+                        }),
+                      ),
+                    if (isScaled || _targetUnit != _baseUnit)
+                      ActionChip(
+                        avatar: const Icon(Icons.refresh_rounded, size: 16),
+                        label: const Text('Reset'),
+                        onPressed: _resetConverter,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.6,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          CategoryLabel(
-                            label: 'Option ${i + 1}',
-                            color: colorScheme.onPrimaryContainer,
-                            backgroundColor: colorScheme.primaryContainer,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: Text(
-                              card.substitutes[i].name,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'Equivalent: ${equivalents.join('  •  ')}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer.withValues(
-                            alpha: isDark ? 0.5 : 0.4,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.scale_outlined,
-                              size: 18,
-                              color: colorScheme.onPrimaryContainer,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: Text(
-                                RatioFormatter.summarizeUnit(
-                                  originalQtyText,
-                                  card.substitutes[i].displayQuantity,
-                                ),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Gram equivalents use a water-based kitchen estimate (1 cup ≈ 240 g).',
+                        style: theme.textTheme.labelSmall,
                       ),
                     ],
                   ),
                 ),
-              ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // Available Replacements & Scaled Quantities
+          SectionHeader(
+            title: 'Available Replacements',
+            subtitle:
+                'Recommended replacement quantities update live with the converter.',
+            count: card.substitutes.length,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < card.substitutes.length; i++)
+            _buildReplacementCard(
+              context: context,
+              index: i,
+              substitute: card.substitutes[i],
+              originalDisplay: isScaled ? targetDisplay : originalQtyText,
+              scaleFactor: scaleFactor,
             ),
           const SizedBox(height: AppSpacing.lg),
 
@@ -418,6 +550,132 @@ class SubstitutionCardDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReplacementCard({
+    required BuildContext context,
+    required int index,
+    required SubstituteOption substitute,
+    required String originalDisplay,
+    required double scaleFactor,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final rawQty = substitute.displayQuantity;
+    final parsedSub = substitute.hasQuantity
+        ? QuantityConverter.parseQuantity(rawQty)
+        : null;
+    final overrideUnit = _optionUnitOverrides[index];
+    final isSimpleSingleQuantity =
+        parsedSub != null &&
+        !rawQty.contains('+') &&
+        !rawQty.toLowerCase().contains('and');
+
+    String displayReplacement;
+    if (isSimpleSingleQuantity && overrideUnit != null) {
+      final converted = QuantityConverter.convert(
+        amount: parsedSub.amount * scaleFactor,
+        from: parsedSub.unit,
+        to: overrideUnit,
+      );
+      displayReplacement = overrideUnit.formatWithAmount(converted);
+    } else if (substitute.hasQuantity) {
+      displayReplacement = QuantityConverter.scaleQuantityText(
+        rawQty,
+        scaleFactor,
+      );
+    } else {
+      displayReplacement = 'As needed';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Card(
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CategoryLabel(
+                    label: 'Option ${index + 1}',
+                    color: colorScheme.onPrimaryContainer,
+                    backgroundColor: colorScheme.primaryContainer,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      substitute.name,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer.withValues(
+                    alpha: isDark ? 0.5 : 0.4,
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.scale_outlined,
+                      size: 18,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        RatioFormatter.summarizeUnit(
+                          originalDisplay,
+                          displayReplacement,
+                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isSimpleSingleQuantity) ...[
+                const SizedBox(height: AppSpacing.xs + 2),
+                Wrap(
+                  spacing: AppSpacing.xs - 2,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final unit in const [
+                      KitchenUnit.tsp,
+                      KitchenUnit.tbsp,
+                      KitchenUnit.cup,
+                      KitchenUnit.gram,
+                    ])
+                      ChoiceChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(unit.symbol),
+                        selected: (overrideUnit ?? parsedSub.unit) == unit,
+                        onSelected: (_) => setState(() {
+                          _optionUnitOverrides[index] = unit;
+                        }),
+                      ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
       ),

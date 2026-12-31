@@ -14,6 +14,7 @@ export 'empty_state_view.dart';
 export 'favourite_icon_button.dart';
 export 'info_section_card.dart';
 export 'ingredient_card.dart';
+export 'quantity_unit_chips.dart';
 export 'reverse_match_card.dart';
 export 'structured_substitution_card.dart';
 export 'substitution_card.dart';
