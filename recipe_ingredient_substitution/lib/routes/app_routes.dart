@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/ingredient.dart';
 import '../screens/add/add_original_ingredient_screen.dart';
 import '../screens/add/add_substitution_screen.dart';
+import '../screens/cards/save_substitution_card_screen.dart';
 import '../screens/detail/ingredient_detail_screen.dart';
 import '../screens/notes/add_cooking_note_screen.dart';
+import '../models/substitution_card_record.dart';
 
 abstract final class AppRoutes {
   static const String home = '/';
@@ -12,6 +14,7 @@ abstract final class AppRoutes {
   static const String addSubstitution = '/add-substitution';
   static const String addOriginalIngredient = '/add-original-ingredient';
   static const String addCookingNote = '/add-cooking-note';
+  static const String saveSubstitutionCard = '/save-substitution-card';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -47,6 +50,14 @@ abstract final class AppRoutes {
         return _buildSmoothRoute<dynamic>(
           page: AddCookingNoteScreen(
             args: arg is CookingNoteRouteArgs ? arg : null,
+          ),
+          settings: settings,
+        );
+      case saveSubstitutionCard:
+        final arg = settings.arguments;
+        return _buildSmoothRoute<SubstitutionCardRecord?>(
+          page: SaveSubstitutionCardScreen(
+            existingCard: arg is SubstitutionCardRecord ? arg : null,
           ),
           settings: settings,
         );

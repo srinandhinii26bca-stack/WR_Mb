@@ -7,6 +7,7 @@ import '../models/dietary_tag.dart';
 import '../models/original_ingredient_entry.dart';
 import '../models/saved_substitution_item.dart';
 import '../models/substitution.dart';
+import '../models/substitution_card_record.dart';
 import '../models/substitution_history_entry.dart';
 import '../services/local_storage_service.dart';
 
@@ -17,6 +18,7 @@ class SavedProvider extends ChangeNotifier {
       _customSubstitutions = _storage.loadCustomSubstitutions(),
       _originalIngredients = _storage.loadOriginalIngredients(),
       _cookingNotes = _storage.loadCookingNotes(),
+      _substitutionCards = _storage.loadSubstitutionCards(),
       _history = _storage.loadHistory();
 
   final LocalStorageService _storage;
@@ -26,6 +28,7 @@ class SavedProvider extends ChangeNotifier {
   List<SavedSubstitutionItem> _customSubstitutions;
   List<OriginalIngredientEntry> _originalIngredients;
   List<CookingNote> _cookingNotes;
+  List<SubstitutionCardRecord> _substitutionCards;
   List<SubstitutionHistoryEntry> _history;
 
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
@@ -36,13 +39,16 @@ class SavedProvider extends ChangeNotifier {
   List<OriginalIngredientEntry> get originalIngredients =>
       List.unmodifiable(_originalIngredients);
   List<CookingNote> get cookingNotes => List.unmodifiable(_cookingNotes);
+  List<SubstitutionCardRecord> get substitutionCards =>
+      List.unmodifiable(_substitutionCards);
   List<SubstitutionHistoryEntry> get history => List.unmodifiable(_history);
 
-  /// Total unique count of saved substitutions (favorited + user-added custom swaps).
+  /// Total unique count of saved substitutions (favorited + user-added custom swaps + saved cards).
   int get totalSavedSubstitutionCount {
     final uniqueKeys = <String>{
       ..._favoriteSubstitutionKeys,
       for (final item in _customSubstitutions) item.compositeKey,
+      for (final card in _substitutionCards) card.id,
     };
     return uniqueKeys.length;
   }
@@ -285,6 +291,84 @@ class SavedProvider extends ChangeNotifier {
     _cookingNotes = _cookingNotes.where((item) => item.id != id).toList();
     notifyListeners();
     await _storage.saveCookingNotes(_cookingNotes);
+  }
+
+  Future<SubstitutionCardRecord> saveSubstitutionCard({
+    String? existingId,
+    DateTime? existingCreatedAt,
+    required String originalName,
+    required String category,
+    String? originalQuantity,
+    required List<SubstituteOption> substitutes,
+    String experience = '',
+    String preparationInstructions = '',
+    String tasteDifference = '',
+    String textureChanges = '',
+    String otherObservations = '',
+    int? rating,
+    List<DietaryTag> dietaryTags = const [],
+    bool isFavorite = false,
+  }) async {
+    final now = DateTime.now();
+    final trimmedOriginalQty = originalQuantity?.trim();
+    final record = SubstitutionCardRecord(
+      id: existingId ?? 'card_${_uuid.v4()}',
+      originalName: originalName.trim(),
+      category: category.trim(),
+      originalQuantity:
+          (trimmedOriginalQty != null && trimmedOriginalQty.isNotEmpty)
+          ? trimmedOriginalQty
+          : null,
+      substitutes: substitutes
+          .where((s) => s.name.trim().isNotEmpty)
+          .map(
+            (s) => SubstituteOption(
+              name: s.name.trim(),
+              quantity: (s.quantity != null && s.quantity!.trim().isNotEmpty)
+                  ? s.quantity!.trim()
+                  : null,
+            ),
+          )
+          .toList(),
+      experience: experience.trim(),
+      preparationInstructions: preparationInstructions.trim(),
+      tasteDifference: tasteDifference.trim(),
+      textureChanges: textureChanges.trim(),
+      otherObservations: otherObservations.trim(),
+      rating: rating,
+      dietaryTags: dietaryTags,
+      isFavorite: isFavorite,
+      createdAt: existingCreatedAt ?? now,
+      updatedAt: now,
+    );
+
+    _substitutionCards = [
+      record,
+      ..._substitutionCards.where((item) => item.id != record.id),
+    ];
+    notifyListeners();
+    await _storage.saveSubstitutionCards(_substitutionCards);
+    return record;
+  }
+
+  Future<void> toggleCardFavorite(String id) async {
+    _substitutionCards = _substitutionCards
+        .map(
+          (card) => card.id == id
+              ? card.copyWith(isFavorite: !card.isFavorite)
+              : card,
+        )
+        .toList();
+    notifyListeners();
+    await _storage.saveSubstitutionCards(_substitutionCards);
+  }
+
+  Future<void> deleteSubstitutionCard(String id) async {
+    _substitutionCards = _substitutionCards
+        .where((card) => card.id != id)
+        .toList();
+    notifyListeners();
+    await _storage.saveSubstitutionCards(_substitutionCards);
   }
 
   Future<void> recordView({

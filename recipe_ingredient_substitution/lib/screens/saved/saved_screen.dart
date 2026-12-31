@@ -39,9 +39,15 @@ class _SavedScreenState extends State<SavedScreen> {
         .map(substitutionProvider.findById)
         .where((item) => item != null)
         .toList();
+    final favoriteCards = savedProvider.substitutionCards
+        .where((card) => card.isFavorite)
+        .toList();
     final notes = savedProvider.cookingNotes;
     final history = savedProvider.history;
-    final totalSaved = favoriteSubs.length + favoriteIngredients.length;
+    final totalSaved =
+        favoriteSubs.length +
+        favoriteIngredients.length +
+        favoriteCards.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -116,6 +122,31 @@ class _SavedScreenState extends State<SavedScreen> {
                     : ListView(
                         padding: AppSpacing.screenPadding,
                         children: [
+                          if (favoriteCards.isNotEmpty) ...[
+                            Text(
+                              'Favourite Substitution Cards',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            for (final card in favoriteCards)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: StructuredSubstitutionCard(
+                                  card: card,
+                                  onToggleFavorite: () =>
+                                      savedProvider.toggleCardFavorite(card.id),
+                                  onEdit: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.saveSubstitutionCard,
+                                    arguments: card,
+                                  ),
+                                  onDelete: () => savedProvider
+                                      .deleteSubstitutionCard(card.id),
+                                ),
+                              ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                           if (favoriteSubs.isNotEmpty) ...[
                             Text(
                               'Favourite Substitutions',

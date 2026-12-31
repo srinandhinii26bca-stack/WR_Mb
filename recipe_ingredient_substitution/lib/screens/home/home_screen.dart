@@ -45,6 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.addCookingNote);
   }
 
+  void _openSaveSubstitutionCard() {
+    Navigator.of(context).pushNamed(AppRoutes.saveSubstitutionCard);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -114,12 +118,45 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppButton(
+                    label: 'Save Substitution Card',
+                    icon: Icons.style_outlined,
+                    variant: AppButtonVariant.tonal,
+                    isFullWidth: true,
+                    onPressed: _openSaveSubstitutionCard,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
                     label: 'Add Missing Original Ingredient',
                     icon: Icons.kitchen_outlined,
                     variant: AppButtonVariant.outlined,
                     isFullWidth: true,
                     onPressed: _openAddOriginalIngredient,
                   ),
+                  if (savedProvider.substitutionCards.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    SectionHeader(
+                      title: 'Substitution Cards',
+                      count: savedProvider.substitutionCards.length,
+                      actionLabel: 'New card',
+                      onAction: _openSaveSubstitutionCard,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    for (final card in savedProvider.substitutionCards.take(2))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: StructuredSubstitutionCard(
+                          card: card,
+                          onToggleFavorite: () =>
+                              savedProvider.toggleCardFavorite(card.id),
+                          onEdit: () => Navigator.of(context).pushNamed(
+                            AppRoutes.saveSubstitutionCard,
+                            arguments: card,
+                          ),
+                          onDelete: () =>
+                              savedProvider.deleteSubstitutionCard(card.id),
+                        ),
+                      ),
+                  ],
                   if (savedProvider.originalIngredients.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
                     SectionHeader(

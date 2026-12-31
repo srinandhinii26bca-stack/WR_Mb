@@ -3,6 +3,7 @@ import 'package:recipe_ingredient_substitution/models/cooking_note.dart';
 import 'package:recipe_ingredient_substitution/models/dietary_tag.dart';
 import 'package:recipe_ingredient_substitution/models/ingredient.dart';
 import 'package:recipe_ingredient_substitution/models/original_ingredient_entry.dart';
+import 'package:recipe_ingredient_substitution/models/substitution_card_record.dart';
 
 void main() {
   test('Ingredient.fromJson parses substitutions and dietary tags', () {
@@ -89,5 +90,40 @@ void main() {
       'Use fresh lemon juice for best acidity.',
     );
     expect(roundTripped.rating, 5);
+  });
+
+  test('SubstitutionCardRecord round-trips combined sections cleanly', () {
+    final card = SubstitutionCardRecord(
+      id: 'card_1',
+      originalName: 'Egg',
+      category: 'Baking',
+      originalQuantity: '1 large egg',
+      substitutes: const [
+        SubstituteOption(
+          name: 'Flax Egg',
+          quantity: '1 tbsp ground flaxseed + 3 tbsp water',
+        ),
+        SubstituteOption(name: 'Applesauce'),
+      ],
+      experience: 'Great in banana muffins.',
+      preparationInstructions: 'Rest flax mixture for 5 minutes.',
+      tasteDifference: 'Mildly nutty.',
+      textureChanges: 'Slightly denser crumb.',
+      otherObservations: 'Best for dense baked goods.',
+      rating: 4,
+      dietaryTags: const [DietaryTag.vegan, DietaryTag.eggFree],
+      isFavorite: true,
+      createdAt: DateTime(2026, 12, 31, 12, 0),
+      updatedAt: DateTime(2026, 12, 31, 12, 30),
+    );
+
+    final decoded = SubstitutionCardRecord.fromJson(card.toJson());
+    expect(decoded.originalName, 'Egg');
+    expect(decoded.hasOriginalQuantity, isTrue);
+    expect(decoded.substitutes, hasLength(2));
+    expect(decoded.substitutes.last.displayQuantity, 'As needed');
+    expect(decoded.hasCookingNotes, isTrue);
+    expect(decoded.isFavorite, isTrue);
+    expect(decoded.dietaryTags, containsAll([DietaryTag.vegan]));
   });
 }

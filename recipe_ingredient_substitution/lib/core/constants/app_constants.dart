@@ -14,6 +14,7 @@ abstract final class AppConstants {
   static const String keyCustomSubstitutions = 'custom_substitutions';
   static const String keyOriginalIngredients = 'original_ingredients';
   static const String keyCookingNotes = 'cooking_notes';
+  static const String keySubstitutionCards = 'substitution_cards';
   static const String keySubstitutionHistory = 'substitution_history';
 
   // Limits
